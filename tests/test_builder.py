@@ -229,6 +229,21 @@ def test_lanes():
     assert cell(p, "t.ln-step-1").value == "① x"
     arrows = [c for c in p.data().cells if c.edge]
     assert [(c.source, c.target) for c in arrows] == [("t.ln-step-1", "t.ln-step-2"), ("t.ln-step-2", "t.ln-step-3")]
+    # to another lane: out of the side facing it, into the top of the next step (one bend)
+    sides = [(c.style["exitX"], c.style["exitY"], c.style["entryX"], c.style["entryY"]) for c in arrows]
+    assert sides == [("1", "0.5", "0.5", "0"), ("0", "0.5", "0.5", "0")]
+
+
+def test_lanes_steps_in_one_lane_go_straight_down():
+    p = page()
+    p.lanes("ln", (0, 0), [("a", "A", 200)], [("a", "x"), ("a", "y")])
+    (arrow,) = (c for c in p.data().cells if c.edge)
+    assert (arrow.style["exitX"], arrow.style["exitY"], arrow.style["entryX"], arrow.style["entryY"]) == (
+        "0.5",
+        "1",
+        "0.5",
+        "0",
+    )
 
 
 def test_lanes_numbers_past_twenty_and_edge_kind():

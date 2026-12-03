@@ -654,7 +654,8 @@ class Page:
 
         lanes: Column(key, title, width, kind); each title is a filled node, the lanes are col_gap apart.
         steps: (lane key, text). Step n is numbered (①…⑳, (21), …), wrapped to its lane's width, step_pad
-               above and below; consecutive steps are joined by an edge of edge_kind.
+               above and below; consecutive steps are joined by an edge of edge_kind: straight down within a
+               lane, and to another lane from the side of the step, turning once into the top of the next.
         Ids: <name>-lane-<key> (titles), <name>-step-<n> (steps).
         """
         cols = {c.key: c for c in map(_column, lanes)}
@@ -683,7 +684,8 @@ class Page:
                 f"{name}-step-{n}", label, step_at, lane.width, h, parent=parent, kind=lane.kind, wrap=True
             )
             if prev is not None:
-                self.edge(prev, step, kind=edge_kind, exit=(0.5, 1), entry=(0.5, 0))
+                side = 0.5 if step.x == prev.x else 1.0 if step.x > prev.x else 0.0
+                self.edge(prev, step, kind=edge_kind, exit=(side, 1 if side == 0.5 else 0.5), entry=(0.5, 0))
             prev = step
             top = step.bottom + gap
         return Box(x, y, width, height)

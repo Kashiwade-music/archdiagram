@@ -37,19 +37,19 @@
         <mxCell id="order-flow.cancel" value="在庫がない場合は ② で注文を取り消し、顧客に知らせる" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fdecec;strokeColor=#d64545;" vertex="1" parent="1">
           <mxGeometry x="0" y="466" width="700" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="order-flow.edge.flow-step-1--flow-step-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-1" target="order-flow.flow-step-2">
+        <mxCell id="order-flow.edge.flow-step-1--flow-step-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-1" target="order-flow.flow-step-2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="order-flow.edge.flow-step-2--flow-step-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-2" target="order-flow.flow-step-3">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="order-flow.edge.flow-step-3--flow-step-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-3" target="order-flow.flow-step-4">
+        <mxCell id="order-flow.edge.flow-step-3--flow-step-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-3" target="order-flow.flow-step-4">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="order-flow.edge.flow-step-4--flow-step-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-4" target="order-flow.flow-step-5">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="order-flow.edge.flow-step-5--flow-step-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-5" target="order-flow.flow-step-6">
+        <mxCell id="order-flow.edge.flow-step-5--flow-step-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-5" target="order-flow.flow-step-6">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
