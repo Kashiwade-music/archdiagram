@@ -13,15 +13,33 @@ import archdiagram as ad
 d = ad.Diagram()
 p = d.page("overview", "Overview")
 app = p.frame("app", "Application", 0, 0, 400, 200, kind="blue")
-api = p.node("api", "API", 20, 40, 120, parent=app, kind="blue")      # h omitted: fits the label
+api = p.node("api", "API", 20, 40, 120, parent=app, kind="blue")  # h omitted: fits the label
 db = p.cylinder("db", "Database", 240, 40, 120, 80, parent=app)
 p.edge(api, db, "query")
 d.save("overview.drawio")
 
 for issue in ad.lint("overview.drawio"):
     print(issue)
-ad.render("overview.drawio")   # overview-01-overview.png
+ad.render("overview.drawio")  # overview-01-overview.png
 ```
+
+## Examples
+
+Each folder in [examples](examples) has a script, the .drawio file it writes, and the exported PNG:
+
+| example | shows |
+| --- | --- |
+| [00_quickstart](examples/00_quickstart) | frames, nodes, a cylinder, edges, heights that fit the label |
+| [01_web_service](examples/01_web_service) | a custom `Theme`, a legend, `proposed=True`, `adopt` |
+| [02_login_sequence](examples/02_login_sequence) | `ladder`: messages between two parties |
+| [03_order_flow](examples/03_order_flow) | `lanes`: numbered steps per role, with Japanese labels |
+| [04_cache_strategies](examples/04_cache_strategies) | `table` of coloured badges, a `stack` |
+| [05_api_guidelines](examples/05_api_guidelines) | two pages of ✓ / ✕ `rule`s placed with `stack` |
+
+![web service example](examples/01_web_service/web_service-01-web-service.png)
+
+Run one with `uv run python examples/01_web_service/web_service.py`: it saves the .drawio file, lints it, and
+renders the PNG next to it.
 
 ## Building
 

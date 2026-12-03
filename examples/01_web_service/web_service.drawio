@@ -1,0 +1,97 @@
+<mxfile host="archdiagram" agent="archdiagram">
+  <diagram id="web-service" name="Web service">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="web-service.browser" value="Browser" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="0" y="130" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud" value="Cloud" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=left;fillColor=#f7f7f7;strokeColor=#888888;" vertex="1" parent="1">
+          <mxGeometry x="170" y="0" width="720" height="390" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.lb" value="Load balancer" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="web-service.cloud">
+          <mxGeometry x="20" y="130" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.api" value="API" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="web-service.cloud">
+          <mxGeometry x="190" y="130" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.queue" value="Job queue" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="web-service.cloud">
+          <mxGeometry x="190" y="215" width="120" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.worker" value="Worker" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="web-service.cloud">
+          <mxGeometry x="190" y="320" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.data" value="Data tier" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=left;fillColor=#fffbe8;strokeColor=#d6b656;dashed=1;" vertex="1" parent="web-service.cloud">
+          <mxGeometry x="360" y="35" width="160" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.cache" value="Cache" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="web-service.cloud.data">
+          <mxGeometry x="30" y="40" width="100" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.db" value="Database" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="web-service.cloud.data">
+          <mxGeometry x="30" y="150" width="100" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.cloud.search" value="Search (planned)" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#e07b00;dashed=1;strokeWidth=2;" vertex="1" parent="web-service.cloud">
+          <mxGeometry x="560" y="200" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.payment" value="Payment provider" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#f4eef8;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="430" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.legend-sync" value="request / response" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="46" y="501" width="120" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.legend-async" value="message (asynchronous)" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="266" y="501" width="133" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.legend-data" value="reads and writes data" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="506" y="501" width="121" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.browser--cloud.lb" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="web-service.browser" target="web-service.cloud.lb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.lb--cloud.api" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="web-service.cloud.lb" target="web-service.cloud.api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.api--cloud.cache" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;" edge="1" parent="1" source="web-service.cloud.api" target="web-service.cloud.cache">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.api--cloud.db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;" edge="1" parent="1" source="web-service.cloud.api" target="web-service.cloud.db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.api--cloud.queue" value="enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="web-service.cloud.api" target="web-service.cloud.queue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.queue--cloud.worker" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="web-service.cloud.queue" target="web-service.cloud.worker">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.worker--cloud.db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="web-service.cloud.worker" target="web-service.cloud.db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.worker--payment" value="charge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="web-service.cloud.worker" target="web-service.payment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.edge.cloud.db--cloud.search" value="index" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="web-service.cloud.db" target="web-service.cloud.search">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web-service.legend.sync" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="510" as="sourcePoint" />
+            <mxPoint x="40" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="web-service.legend.async" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="510" as="sourcePoint" />
+            <mxPoint x="260" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="web-service.legend.data" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="510" as="sourcePoint" />
+            <mxPoint x="500" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

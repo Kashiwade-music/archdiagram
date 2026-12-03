@@ -1,0 +1,58 @@
+<mxfile host="archdiagram" agent="archdiagram">
+  <diagram id="order-flow" name="注文の流れ">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="order-flow.title" value="ネットショップの注文処理" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=16;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="700" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-lane-customer" value="顧客" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="0" y="40" width="220" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-lane-shop" value="ショップ" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="220" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-lane-warehouse" value="倉庫" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
+          <mxGeometry x="480" y="40" width="220" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-step-1" value="① 商品をカートに入れて注文する" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#6c8ebf;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="0" y="98" width="220" height="36.4" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-step-2" value="② 在庫を確かめ、支払いを受け付ける" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#82b366;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="240" y="158.4" width="220" height="36.4" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-step-3" value="③ 注文を確定し、確認メールを送る" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#82b366;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="240" y="218.8" width="220" height="36.4" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-step-4" value="④ 商品を棚から取り出して梱包する" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#e07b00;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="480" y="279.2" width="220" height="36.4" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-step-5" value="⑤ 発送し、追跡番号を登録する" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#e07b00;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="480" y="339.6" width="220" height="36.4" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.flow-step-6" value="⑥ 追跡番号で配送状況を確かめ、商品を受け取る" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#6c8ebf;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="0" y="400" width="220" height="50.8" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.cancel" value="在庫がない場合は ② で注文を取り消し、顧客に知らせる" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fdecec;strokeColor=#d64545;" vertex="1" parent="1">
+          <mxGeometry x="0" y="470.8" width="700" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.edge.flow-step-1--flow-step-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-1" target="order-flow.flow-step-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.edge.flow-step-2--flow-step-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-2" target="order-flow.flow-step-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.edge.flow-step-3--flow-step-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-3" target="order-flow.flow-step-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.edge.flow-step-4--flow-step-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-4" target="order-flow.flow-step-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow.edge.flow-step-5--flow-step-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=open;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#222222;strokeWidth=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="order-flow.flow-step-5" target="order-flow.flow-step-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

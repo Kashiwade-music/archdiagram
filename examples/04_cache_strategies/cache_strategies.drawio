@@ -1,0 +1,97 @@
+<mxfile host="archdiagram" agent="archdiagram">
+  <diagram id="cache" name="Cache strategies">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cache.title" value="Choosing a caching strategy" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=16;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="750" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-col-property" value="" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#f7f7f7;strokeColor=#888888;" vertex="1" parent="1">
+          <mxGeometry x="0" y="40" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-col-aside" value="Cache-aside" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="170" y="40" width="190" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-col-through" value="Write-through" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="360" y="40" width="190" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-col-back" value="Write-back" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="550" y="40" width="190" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-read" value="Read after a write" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="0" y="76" width="170" height="29.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-read-aside" value="Slow: first read misses" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
+          <mxGeometry x="174" y="81" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-read-through" value="Fast" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="364" y="81" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-read-back" value="Fast" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="554" y="81" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-write" value="Write latency" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="0" y="111.2" width="170" height="29.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-write-aside" value="Database only" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="174" y="116.2" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-write-through" value="Cache and database" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
+          <mxGeometry x="364" y="116.2" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-write-back" value="Cache only" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="554" y="116.2" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-consistency" value="Consistency" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="0" y="146.4" width="170" height="42.4" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-consistency-aside" value="May serve stale data&#10;until invalidated" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
+          <mxGeometry x="174" y="151.4" width="182" height="32.4" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-consistency-through" value="Always in sync" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="364" y="151.4" width="182" height="32.4" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-consistency-back" value="Database lags" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
+          <mxGeometry x="554" y="151.4" width="182" height="32.4" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-crash" value="Data lost on a crash" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="0" y="194.8" width="170" height="29.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-crash-aside" value="None" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="174" y="199.8" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-crash-through" value="None" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="364" y="199.8" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-crash-back" value="Unflushed writes" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fdecec;strokeColor=#d64545;" vertex="1" parent="1">
+          <mxGeometry x="554" y="199.8" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-effort" value="Effort" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="0" y="230" width="170" height="29.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-effort-aside" value="Low" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="174" y="235" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-effort-through" value="Medium" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
+          <mxGeometry x="364" y="235" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.cmp-effort-back" value="High" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fdecec;strokeColor=#d64545;" vertex="1" parent="1">
+          <mxGeometry x="554" y="235" width="182" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.key" value="Key" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=12;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="0" y="279.2" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.key-good" value="good" style="rounded=1;arcSize=40;fontSize=11;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="0" y="303.2" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.key-a-trade-off" value="a trade-off" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
+          <mxGeometry x="0" y="337.2" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cache.key-a-risk" value="a risk" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fdecec;strokeColor=#d64545;" vertex="1" parent="1">
+          <mxGeometry x="0" y="371.2" width="120" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

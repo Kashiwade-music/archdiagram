@@ -1,0 +1,40 @@
+<mxfile host="archdiagram" agent="archdiagram">
+  <diagram id="login" name="Sign-in sequence">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="login.title" value="Signing in with a session cookie" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=16;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="640" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="login.seq-left" value="Browser" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=center;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="0" y="40" width="160" height="324" as="geometry" />
+        </mxCell>
+        <mxCell id="login.seq-right" value="Server" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=center;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="480" y="40" width="160" height="324" as="geometry" />
+        </mxCell>
+        <mxCell id="login.note" value="The server keeps the session; the browser only holds its id in the cookie." style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="0" y="374" width="640" height="19.2" as="geometry" />
+        </mxCell>
+        <mxCell id="login.edge.seq-left--seq-right" value="GET /login" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;exitX=1;exitY=0.16666666666666666;entryX=0;entryY=0.16666666666666666;" edge="1" parent="1" source="login.seq-left" target="login.seq-right">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="login.edge.seq-right--seq-left" value="200 login form" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;exitX=0;exitY=0.29012345679012347;entryX=1;entryY=0.29012345679012347;" edge="1" parent="1" source="login.seq-right" target="login.seq-left">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="login.edge.seq-left--seq-right-2" value="POST /login (user, password)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;exitX=1;exitY=0.41358024691358025;entryX=0;entryY=0.41358024691358025;" edge="1" parent="1" source="login.seq-left" target="login.seq-right">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="login.edge.seq-right--seq-left-2" value="302 to /home + Set-Cookie: session" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;exitX=0;exitY=0.5370370370370371;entryX=1;entryY=0.5370370370370371;" edge="1" parent="1" source="login.seq-right" target="login.seq-left">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="login.edge.seq-left--seq-right-3" value="GET /home (Cookie: session)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;exitX=1;exitY=0.7839506172839507;entryX=0;entryY=0.7839506172839507;" edge="1" parent="1" source="login.seq-left" target="login.seq-right">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="login.edge.seq-right--seq-left-3" value="200 home page" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;exitX=0;exitY=0.9074074074074074;entryX=1;entryY=0.9074074074074074;" edge="1" parent="1" source="login.seq-right" target="login.seq-left">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

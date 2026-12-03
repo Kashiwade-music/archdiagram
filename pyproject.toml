@@ -44,9 +44,9 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # labels and docs use full-width charac
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src"]
+files = ["src", "examples"]
 
 [tool.pyright]
-include = ["src"]
+include = ["src", "examples"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
