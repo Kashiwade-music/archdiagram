@@ -12,9 +12,9 @@ import archdiagram as ad
 
 d = ad.Diagram()
 p = d.page("overview", "Overview")
-app = p.frame("app", "Application", 0, 0, 400, 200, kind="blue")
-api = p.node("api", "API", 20, 40, 120, parent=app, kind="blue")  # h omitted: fits the label
-db = p.cylinder("db", "Database", 240, 40, 120, 80, parent=app)
+api = p.node("api", "API", (0, 0), 120, kind="blue")  # h omitted: fits the label
+db = p.cylinder("db", "Database", ad.right_of(api, 100), 120, 80)
+app = p.group("app", "Application", [api, db], kind="blue")  # a frame sized to its members
 p.edge(api, db, "query")
 d.save("overview.drawio")
 
@@ -29,8 +29,8 @@ Each folder in [examples](examples) has a script, the .drawio file it writes, an
 
 | example | shows |
 | --- | --- |
-| [00_quickstart](examples/00_quickstart) | frames, nodes, a cylinder, edges, heights that fit the label |
-| [01_web_service](examples/01_web_service) | a custom `Theme`, a legend, `proposed=True`, `adopt` |
+| [00_quickstart](examples/00_quickstart) | `right_of` / `left_of`, a `group`, edges, heights that fit the label |
+| [01_web_service](examples/01_web_service) | a custom `Theme`, placement relative to other shapes, nested groups, a legend, `proposed=True` |
 | [02_login_sequence](examples/02_login_sequence) | `ladder`: messages between two parties |
 | [03_order_flow](examples/03_order_flow) | `lanes`: numbered steps per role, with Japanese labels |
 | [04_cache_strategies](examples/04_cache_strategies) | `table` of coloured badges, a `stack` |
@@ -50,9 +50,11 @@ Every shape method has the same form and returns a `Shape` (its `id` and box in 
 `w`, `h`, `right`, `bottom`, `center`):
 
 ```python
-page.<shape>(name, label, x, y, w, h=None, *, parent=None, kind=None, style="", ...)
+page.<shape>(name, label, at, w, h=None, *, parent=None, kind=None, style="", ...)
 ```
 
+- `at` is where the shape goes: its top-left corner `(x, y)`, or a place next to another shape (see
+  [Placing shapes](#placing-shapes)).
 - Coordinates are always page coordinates, also inside a parent; they are stored relative to the parent so the
   container drags with its contents in draw.io.
 - The id is `<page key>.<name>`, or `<parent id>.<name>` under a parent. Names are lowercase ASCII, digits, `-`,
@@ -75,7 +77,7 @@ Edges and legends:
 
 ```python
 p.edge(src, dst, label="", *, kind=None, exit=None, entry=None, points=(), both=False, straight=False, style="")
-p.legend(name, label, x, y, *, kind=None, parent=None, style="")   # a 40 px sample line and its label
+p.legend(name, label, at, *, kind=None, parent=None, style="")   # a 40 px sample line and its label; returns its Box
 ```
 
 `src` / `dst` are shapes or ids. `exit` / `entry` are `(fx, fy)` fractions of the shape. Edge ids are
@@ -84,9 +86,9 @@ p.legend(name, label, x, y, *, kind=None, parent=None, style="")   # a 40 px sam
 Figures (each returns the `Box` it covers):
 
 ```python
-p.table(name, x, y, columns, rows, *, parent=None, head_h=30, gap=6, inset=4, vpad=5)
-p.lanes(name, x, y, lanes, steps, *, parent=None, gap=24, head_h=34, col_gap=20, step_pad=8, edge_kind=None)
-p.ladder(name, x, y, left, right, messages, *, parent=None, row=34, width=900, lane_w=200, head_h=34, edge_kind=None)
+p.table(name, at, columns, rows, *, parent=None, head_h=30, gap=6, inset=4, vpad=5)
+p.lanes(name, at, lanes, steps, *, parent=None, gap=24, head_h=34, col_gap=20, step_pad=8, edge_kind=None)
+p.ladder(name, at, left, right, messages, *, parent=None, row=34, width=900, lane_w=200, head_h=34, edge_kind=None)
 ```
 
 - `columns` / `lanes`: `Column(key, title, width, kind=None)` or plain tuples.
@@ -94,22 +96,48 @@ p.ladder(name, x, y, left, right, messages, *, parent=None, row=34, width=900, l
 - `steps`: `(lane key, text)`, numbered ①, ②, … and joined top to bottom.
 - `left` / `right`: `(title, kind)`; `messages`: `(">" | "<", label)` or `None` for an empty row.
 
-Layout helpers:
+### Placing shapes
+
+Give the first shape coordinates and place the others next to shapes already drawn. There is no automatic
+layout: you say where each shape goes, relative to another.
 
 ```python
-s = p.stack(x, y, w, *, gap=6, parent=None)   # places shapes one below another
-s.node("a", "First")                          # stack methods: (name, label, h=None, *, w=None, dx=0, gap=None, ...)
-s.rule("b", "Second", good=False)
-top = s.take(40); s.space(10); s.y; s.bottom
+lb = p.node("lb", "Load balancer", (0, 0), 130, 40)
+api = p.node("api", "API", ad.right_of(lb), 120, 40)  # theme.gap (40) right of lb, centred on it
+db = p.cylinder("db", "Database", ad.below(api, 30), 120, 70)  # 30 below api, centred under it
+web = p.node("web", "Web", ad.left_of(cloud, 50, on=lb), 120, 40)  # left of cloud, level with lb
+note = p.text("note", "...", ad.below(box, 10, align="start"), 400)  # box: what p.table returned
+```
 
-p.adopt(frame)       # make the siblings lying inside `frame` its children (draw a frame around existing shapes)
-p["page.name"]       # the Shape with this id;  p.shapes, p.bounds()
+`right_of`, `left_of`, `below`, `above` take `(ref, gap=None, *, on=None, align="center")`, where `ref` is any
+`Shape` or `Box` (figures and legends return one). The side fixes one axis; on the other, the new shape is aligned
+with `on` (default `ref`): `"center"`, `"start"` (top / left edges) or `"end"` (bottom / right edges). A shape
+with `h=None` is sized first, then placed.
+
+```python
+tier = p.group("data", "Data tier", [cache, db], pad=20, kind="yellow", dashed=True)
+```
+
+`group(name, label, members, *, pad=20, kind=None, fill=True, align="left", dashed=False, proposed=False,
+style="")` draws a frame around shapes already drawn, `pad` larger on every side with room for its title, and
+makes them its children: they keep their places and ids and move with the frame in draw.io. The members must
+share one parent. Groups nest: a group can be a member of another group.
+
+```python
+s = p.stack(ad.below(title, 20, align="start"), 400, gap=6)  # shapes one below another, 400 wide
+s.node("a", "First")  # stack methods: (name, label, h=None, *, w=None, dx=0, gap=None, ...)
+s.rule("b", "Second", good=False)
+top = s.take(40)  # reserve 40 px for something placed by hand; returns its top
+s.space(10)  # add room; s.y is where the next shape goes, s.bottom the last one's bottom edge
+
+p["page.name"]  # the Shape with this id;  p.shapes, p.bounds()
 ```
 
 ### Themes
 
 A `Theme` is plain data: `colors` (kind → `(fill, stroke)`), `edges` (kind → style), `edge_base`, `proposed`,
-`text_color`, `good`, `bad`, `default_kind`, `default_edge`. The default kinds are `grey`, `blue`, `green`,
+`text_color`, `good`, `bad`, `default_kind`, `default_edge`, and `gap` (the space `right_of` / `below` / … leave
+when no gap is given, 40 by default). The default kinds are `grey`, `blue`, `green`,
 `orange`, `purple`, `yellow`, `teal`, `red`, `white`, and edges `solid`, `bold`, `dashed`, `dotted`, `flow`,
 `dependency`, `association`. Use your own names for your own meanings:
 

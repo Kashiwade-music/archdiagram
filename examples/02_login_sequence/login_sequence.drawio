@@ -8,13 +8,13 @@
           <mxGeometry x="0" y="0" width="640" height="25.2" as="geometry" />
         </mxCell>
         <mxCell id="login.seq-left" value="Browser" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=center;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="0" y="40" width="160" height="324" as="geometry" />
+          <mxGeometry x="0" y="35.2" width="160" height="324" as="geometry" />
         </mxCell>
         <mxCell id="login.seq-right" value="Server" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=center;fillColor=#eef7ec;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="480" y="40" width="160" height="324" as="geometry" />
+          <mxGeometry x="480" y="35.2" width="160" height="324" as="geometry" />
         </mxCell>
         <mxCell id="login.note" value="The server keeps the session; the browser only holds its id in the cookie." style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="374" width="640" height="19.2" as="geometry" />
+          <mxGeometry x="0" y="369.2" width="640" height="19.2" as="geometry" />
         </mxCell>
         <mxCell id="login.edge.seq-left--seq-right" value="GET /login" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;exitX=1;exitY=0.16666666666666666;entryX=0;entryY=0.16666666666666666;" edge="1" parent="1" source="login.seq-left" target="login.seq-right">
           <mxGeometry relative="1" as="geometry" />

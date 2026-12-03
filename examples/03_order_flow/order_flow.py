@@ -14,7 +14,7 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
     p = d.page("order-flow", "注文の流れ")
 
-    p.text("title", "ネットショップの注文処理", 0, 0, 700, size=16, bold=True)
+    title = p.text("title", "ネットショップの注文処理", (0, 0), 700, size=16, bold=True)
     lanes = [
         ad.Column("customer", "顧客", 220, "blue"),
         ad.Column("shop", "ショップ", 220, "green"),
@@ -28,8 +28,14 @@ def build() -> ad.Diagram:
         ("warehouse", "発送し、追跡番号を登録する"),
         ("customer", "追跡番号で配送状況を確かめ、商品を受け取る"),
     ]
-    box = p.lanes("flow", 0, 40, lanes, steps, edge_kind="flow")
-    p.badge("cancel", "在庫がない場合は ② で注文を取り消し、顧客に知らせる", 0, box.bottom + 20, 700, kind="red")
+    box = p.lanes("flow", ad.below(title, 10, align="start"), lanes, steps, edge_kind="flow")
+    p.badge(
+        "cancel",
+        "在庫がない場合は ② で注文を取り消し、顧客に知らせる",
+        ad.below(box, 20, align="start"),
+        700,
+        kind="red",
+    )
     return d
 
 

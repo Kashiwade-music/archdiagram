@@ -1,4 +1,4 @@
-"""A web service: a custom Theme that colours by meaning, a legend, a planned part, and a frame drawn afterwards.
+"""A web service: a custom Theme that colours by meaning, relative placement, nested groups, a legend.
 
 Run: uv run python examples/01_web_service/web_service.py
 """
@@ -32,35 +32,35 @@ def build() -> ad.Diagram:
     d = ad.Diagram(THEME)
     p = d.page("web-service", "Web service")
 
-    browser = p.node("browser", "Browser", 0, 130, 120, 40, kind="client", fill=True)
-    cloud = p.frame("cloud", "Cloud", 170, 0, 720, 390, kind="zone")
-    lb = p.node("lb", "Load balancer", 190, 130, 130, 40, parent=cloud)
-    api = p.node("api", "API", 360, 130, 120, 40, parent=cloud)
-    queue = p.cylinder("queue", "Job queue", 360, 215, 120, 70, parent=cloud, kind="store")
-    worker = p.node("worker", "Worker", 360, 320, 120, 40, parent=cloud)
+    # Each shape is placed next to one drawn before it; only the first one has coordinates.
+    lb = p.node("lb", "Load balancer", (0, 0), 130, 40)
+    api = p.node("api", "API", ad.right_of(lb), 120, 40)
+    queue = p.cylinder("queue", "Job queue", ad.below(api, 45), 120, 70, kind="store")
+    worker = p.node("worker", "Worker", ad.below(queue, 35), 120, 40)
+    cache = p.cylinder("cache", "Cache", ad.right_of(api, 100), 100, 70, kind="store")
+    db = p.cylinder("db", "Database", ad.below(cache), 100, 70, kind="store")
+    search = p.node("search", "Search (planned)", ad.right_of(db, 70), 140, 40, proposed=True)
 
-    # Draw the data stores first, then the frame around them: adopt() makes them its children.
-    cache = p.cylinder("cache", "Cache", 560, 75, 100, 70, parent=cloud, kind="store")
-    db = p.cylinder("db", "Database", 560, 185, 100, 70, parent=cloud, kind="store")
-    tier = p.frame("data", "Data tier", 530, 35, 160, 245, parent=cloud, kind="store", dashed=True)
-    p.adopt(tier)
+    # Frames around what is already drawn: the members become their children.
+    tier = p.group("data", "Data tier", [cache, db], kind="store", dashed=True)
+    cloud = p.group("cloud", "Cloud", [lb, api, queue, worker, tier, search], kind="zone")
 
-    search = p.node("search", "Search (planned)", 730, 200, 140, 40, parent=cloud, proposed=True)
-    payment = p.node("payment", "Payment provider", 340, 430, 160, 40, kind="external", fill=True)
+    browser = p.node("browser", "Browser", ad.left_of(cloud, 50, on=lb), 120, 40, kind="client", fill=True)
+    payment = p.node("payment", "Payment provider", ad.below(cloud, on=worker), 160, 40, kind="external", fill=True)
 
     p.edge(browser, lb, "HTTPS")
     p.edge(lb, api)
     p.edge(api, cache, kind="data")
-    p.edge(api, db, kind="data")
+    p.edge(api, db, kind="data", entry=(0, 0.5))
     p.edge(api, queue, "enqueue", kind="async")
     p.edge(queue, worker, kind="async")
     p.edge(worker, db, kind="data", exit=(1, 0.5), entry=(0.5, 1))
     p.edge(worker, payment, "charge")
     p.edge(db, search, "index", kind="async")
 
-    p.legend("sync", "request / response", 0, 510, kind="sync")
-    p.legend("async", "message (asynchronous)", 220, 510, kind="async")
-    p.legend("data", "reads and writes data", 460, 510, kind="data")
+    key = p.legend("sync", "request / response", ad.below(payment, on=browser, align="start"), kind="sync")
+    key = p.legend("async", "message (asynchronous)", ad.right_of(key, 20), kind="async")
+    p.legend("data", "reads and writes data", ad.right_of(key, 20), kind="data")
     return d
 
 

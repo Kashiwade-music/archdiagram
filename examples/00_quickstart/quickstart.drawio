@@ -4,22 +4,22 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="quickstart.user" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fontSize=12;fontStyle=1;strokeWidth=2;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
-          <mxGeometry x="20" y="75" width="26" height="50" as="geometry" />
-        </mxCell>
         <mxCell id="quickstart.app" value="Application" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=left;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="100" y="0" width="420" height="200" as="geometry" />
+          <mxGeometry x="-30" y="-79.4" width="410" height="159.6" as="geometry" />
         </mxCell>
-        <mxCell id="quickstart.app.api" value="API" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="quickstart.app">
-          <mxGeometry x="30" y="80" width="120" height="20.4" as="geometry" />
+        <mxCell id="quickstart.api" value="API" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="quickstart.app">
+          <mxGeometry x="30" y="79.4" width="120" height="20.4" as="geometry" />
         </mxCell>
-        <mxCell id="quickstart.app.db" value="Database" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="quickstart.app">
-          <mxGeometry x="260" y="60" width="120" height="80" as="geometry" />
+        <mxCell id="quickstart.db" value="Database" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="quickstart.app">
+          <mxGeometry x="260" y="49.6" width="120" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="quickstart.edge.user--app.api" value="request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="quickstart.user" target="quickstart.app.api">
+        <mxCell id="quickstart.user" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fontSize=12;fontStyle=1;strokeWidth=2;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
+          <mxGeometry x="-96" y="-14.8" width="26" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="quickstart.edge.user--api" value="request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="quickstart.user" target="quickstart.api">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="quickstart.edge.app.api--app.db" value="query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="quickstart.app.api" target="quickstart.app.db">
+        <mxCell id="quickstart.edge.api--db" value="query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="quickstart.api" target="quickstart.db">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

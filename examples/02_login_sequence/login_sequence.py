@@ -14,11 +14,10 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
     p = d.page("login", "Sign-in sequence")
 
-    p.text("title", "Signing in with a session cookie", 0, 0, 640, size=16, bold=True)
+    title = p.text("title", "Signing in with a session cookie", (0, 0), 640, size=16, bold=True)
     box = p.ladder(
         "seq",
-        0,
-        40,
+        ad.below(title, 10, align="start"),
         ("Browser", "blue"),
         ("Server", "green"),
         [
@@ -37,8 +36,7 @@ def build() -> ad.Diagram:
     p.text(
         "note",
         "The server keeps the session; the browser only holds its id in the cookie.",
-        0,
-        box.bottom + 10,
+        ad.below(box, 10, align="start"),
         640,
         size=11,
         color="#666666",

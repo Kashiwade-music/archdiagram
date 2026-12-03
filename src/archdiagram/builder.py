@@ -1,17 +1,18 @@
 """Build .drawio diagrams in code.
 
-Coordinates are page coordinates (absolute), also for shapes inside a container: the builder stores them relative
-to the parent, so the container can be dragged in draw.io together with its contents.
+A shape goes at `at`: its top-left corner (x, y) in page coordinates, or a place next to a shape already drawn
+(right_of / left_of / below / above, see layout). Inside a container the builder stores coordinates relative to
+the parent, so the container can be dragged in draw.io together with its contents.
 
 Every shape has a `name`; its id is `<page key>.<name>`, or `<parent id>.<name>` inside a parent. Shape methods
 return a `Shape` (its id and absolute box), which you pass on as `parent=` or as an edge end.
 
 All shape methods share one form:
 
-    page.<shape>(name, label, x, y, w, h=None, *, parent=None, kind=None, style="", ...)
+    page.<shape>(name, label, at, w, h=None, *, parent=None, kind=None, style="", ...)
 
 h=None sizes the shape to its label (see textfit). `kind` picks the colours from the theme. `style` is a draw.io
-style string applied last, so it overrides everything else.
+style string applied last, so it overrides everything else. `group` draws a frame around shapes already drawn.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Literal, NamedTuple, TypedDict, Unpack
 
 from .drawio import LAYER_ID, Box, Cell, PageData, Point, Style, dumps, parse_style, save
+from .layout import At, Place
 from .textfit import Font, measure
 from .theme import Theme
 
@@ -215,6 +217,14 @@ class Page:
             raise ValueError(f"id {cid!r} is already used on page {self.key!r}")
         return cid
 
+    def _point(self, at: At, w: float, h: float) -> Point:
+        """The top-left corner of a w x h shape placed at `at`."""
+        return at.point(w, h, self.theme.gap) if isinstance(at, Place) else at
+
+    def _check_parent(self, parent: Shape | None) -> None:
+        if parent is not None and self._shapes.get(parent.id) != parent:
+            raise ValueError(f"parent {parent.id!r} is not a shape of page {self.key!r}")
+
     def _colors(self, kind: str | None, fill: bool) -> Style:
         fill_color, stroke = self.theme.color(kind)
         return {"fillColor": fill_color if fill else "#ffffff", "strokeColor": stroke}
@@ -236,19 +246,18 @@ class Page:
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None,
         style: Style,
         parent: Shape | None,
         min_h: float = 0.0,
     ) -> Shape:
-        if parent is not None and self._shapes.get(parent.id) != parent:
-            raise ValueError(f"parent {parent.id!r} is not a shape of page {self.key!r}")
+        self._check_parent(parent)
         cid = self._new_id(name, parent)
         if h is None:
             h = max(min_h, _fit_height(label, style, w))
+        x, y = self._point(at, w, h)
         px, py = (parent.x, parent.y) if parent else (0.0, 0.0)
         cell = Cell(
             id=cid,
@@ -272,8 +281,7 @@ class Page:
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -288,14 +296,13 @@ class Page:
         """A container with its title at the top. Shapes made with parent=<the frame> move with it."""
         base = {**_FRAME, "align": align, **self._colors(kind, fill)}
         st = self._style(base, dashed=dashed, proposed=proposed, style=style)
-        return self._vertex(name, label, x, y, w, h, st, parent)
+        return self._vertex(name, label, at, w, h, st, parent)
 
     def node(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -311,14 +318,13 @@ class Page:
         st = self._style(
             {**_NODE, **self._colors(kind, fill)}, wrap=wrap, dashed=dashed, proposed=proposed, style=style
         )
-        return self._vertex(name, label, x, y, w, h, st, parent)
+        return self._vertex(name, label, at, w, h, st, parent)
 
     def text(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -338,14 +344,13 @@ class Page:
             "fontStyle": "1" if bold else "0",
             "fontColor": color or self.theme.text_color,
         }
-        return self._vertex(name, label, x, y, w, h, self._style(base, wrap=wrap, style=style), parent)
+        return self._vertex(name, label, at, w, h, self._style(base, wrap=wrap, style=style), parent)
 
     def badge(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -357,14 +362,13 @@ class Page:
     ) -> Shape:
         """A filled, round-cornered tag. At least 30 high."""
         st = self._style({**_BADGE, **self._colors(kind, True)}, wrap=wrap, dashed=dashed, style=style)
-        return self._vertex(name, label, x, y, w, h, st, parent, min_h=30)
+        return self._vertex(name, label, at, w, h, st, parent, min_h=30)
 
     def rule(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -376,24 +380,25 @@ class Page:
     ) -> Shape:
         """A ✓ (good) or ✕ mark, then a box w - 30 wide that is at least 40 high. Returns the box.
 
-        The mark is `<name>-mark`, mark_dy below the box's top edge. A ✕ box is dashed.
+        `at` places the whole rule (w wide). The mark is `<name>-mark`, mark_dy below the box's top edge.
+        A ✕ box is dashed.
         """
         color = self.theme.good if good else self.theme.bad
         box = self._style(
             {**_RULE, "fillColor": "#ffffff", "strokeColor": color}, wrap=wrap, dashed=not good, style=style
         )
         box_h = max(40.0, _fit_height(label, box, w - 30)) if h is None else h
+        x, y = self._point(at, w, box_h)
         mark = {**_MARK, "strokeColor": color, "fontColor": color}
         self._new_id(name, parent)  # fail before drawing the mark when the box's name is taken
-        self._vertex(f"{name}-mark", "✓" if good else "✕", x, y + mark_dy, 22, 22, mark, parent)
-        return self._vertex(name, label, x + 30, y, w - 30, box_h, box, parent)
+        self._vertex(f"{name}-mark", "✓" if good else "✕", (x, y + mark_dy), 22, 22, mark, parent)
+        return self._vertex(name, label, (x + 30, y), w - 30, box_h, box, parent)
 
     def ellipse(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -405,14 +410,13 @@ class Page:
         style: str = "",
     ) -> Shape:
         st = self._style({**_ELLIPSE, **self._colors(kind, fill)}, dashed=dashed, proposed=proposed, style=style)
-        return self._vertex(name, label, x, y, w, h, st, parent)
+        return self._vertex(name, label, at, w, h, st, parent)
 
     def diamond(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -425,14 +429,13 @@ class Page:
     ) -> Shape:
         """A decision (rhombus)."""
         st = self._style({**_DIAMOND, **self._colors(kind, fill)}, dashed=dashed, proposed=proposed, style=style)
-        return self._vertex(name, label, x, y, w, h, st, parent)
+        return self._vertex(name, label, at, w, h, st, parent)
 
     def cylinder(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -445,14 +448,13 @@ class Page:
     ) -> Shape:
         """A store (database, queue, buffer)."""
         st = self._style({**_CYLINDER, **self._colors(kind, fill)}, dashed=dashed, proposed=proposed, style=style)
-        return self._vertex(name, label, x, y, w, h, st, parent)
+        return self._vertex(name, label, at, w, h, st, parent)
 
     def document(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -465,14 +467,13 @@ class Page:
     ) -> Shape:
         """A file or document."""
         st = self._style({**_DOCUMENT, **self._colors(kind, fill)}, dashed=dashed, proposed=proposed, style=style)
-        return self._vertex(name, label, x, y, w, h, st, parent)
+        return self._vertex(name, label, at, w, h, st, parent)
 
     def window(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float,
         h: float | None = None,
         *,
@@ -485,14 +486,13 @@ class Page:
     ) -> Shape:
         """A window: a title bar in the kind's colour over a white body. It is a container."""
         st = self._style({**_WINDOW, **self._colors(kind, fill)}, dashed=dashed, proposed=proposed, style=style)
-        return self._vertex(name, label, x, y, w, h, st, parent)
+        return self._vertex(name, label, at, w, h, st, parent)
 
     def actor(
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         w: float = 26,
         h: float | None = 50,
         *,
@@ -502,7 +502,7 @@ class Page:
     ) -> Shape:
         """A person, with the label below the figure."""
         return self._vertex(
-            name, label, x, y, w, h, self._style({**_ACTOR, **self._colors(kind, False)}, style=style), parent
+            name, label, at, w, h, self._style({**_ACTOR, **self._colors(kind, False)}, style=style), parent
         )
 
     # ------------------------------------------------------------ edges
@@ -551,40 +551,41 @@ class Page:
         self,
         name: str,
         label: str,
-        x: float,
-        y: float,
+        at: At,
         *,
         parent: Shape | None = None,
         kind: str | None = None,
         style: str = "",
     ) -> Box:
-        """A legend entry: a 40 px sample line of an edge kind at height y, then its label.
+        """A legend entry, 18 high: a 40 px sample line of an edge kind, then its label. Returns its box.
 
         The line is `<page key>.legend.<name>` (lint does not ask it to connect); the label is `legend-<name>`.
-        Returns the box around both.
         """
         cid = f"{self.key}.{LEGEND}.{name}"
         if not NAME_RE.fullmatch(name) or cid in self._cells:
             raise ValueError(f"legend name {name!r} is invalid or already used")
         st = {**parse_style(self.theme.edge_base), **parse_style(self.theme.edge(kind)), **parse_style(style)}
-        font = Font(11)
-        w = max(120.0, math.ceil(measure(label, font, pad=False)[0]))
-        text = self.text(f"legend-{name}", label, x + 46, y - 9, w, 18, parent=parent, size=11)
-        cell = Cell(id=cid, parent=LAYER_ID, style=st, edge=True, source_point=(x, y), target_point=(x + 40, y))
+        text_w = max(120.0, math.ceil(measure(label, Font(11), pad=False)[0]))
+        x, y = self._point(at, 46 + text_w, 18)
+        self.text(f"legend-{name}", label, (x + 46, y), text_w, 18, parent=parent, size=11)
+        cell = Cell(id=cid, parent=LAYER_ID, style=st, edge=True, source_point=(x, y + 9), target_point=(x + 40, y + 9))
         self._edges.append(cell)
         self._cells[cid] = cell
-        return Box(x, text.y, text.right - x, text.h)
+        return Box(x, y, 46 + text_w, 18)
 
     # ------------------------------------------------------------ figures
-    def stack(self, x: float, y: float, w: float, *, gap: float = 6, parent: Shape | None = None) -> Stack:
-        """Shapes placed one below another from (x, y), w wide and `gap` apart. See Stack."""
+    def stack(self, at: At, w: float, *, gap: float = 6, parent: Shape | None = None) -> Stack:
+        """Shapes placed one below another from `at`, w wide and `gap` apart. See Stack.
+
+        A Place puts the stack's top-left corner as if the stack had no height yet.
+        """
+        x, y = self._point(at, w, 0)
         return Stack(self, x, y, w, gap=gap, parent=parent)
 
     def table(
         self,
         name: str,
-        x: float,
-        y: float,
+        at: At,
         columns: Sequence[ColumnSpec],
         rows: Sequence[RowSpec],
         *,
@@ -608,39 +609,37 @@ class Page:
         for r in rws:
             if len(r.cells) != len(cols) - 1:
                 raise ValueError(f"row {r.key!r} has {len(r.cells)} cells for {len(cols) - 1} columns")
-        lefts = [x + sum(c.width for c in cols[:i]) for i in range(len(cols))]
+        self._check_parent(parent)
         label_style = {**_NODE, "whiteSpace": "wrap"}
-        for c, cx in zip(cols, lefts, strict=True):
-            self.node(f"{name}-col-{c.key}", c.title, cx, y, c.width, head_h, parent=parent, kind=c.kind, fill=True)
-        top = y + head_h + gap
+        heights: list[float] = []
         for r in rws:
             row_h = r.h
             if row_h is None:
                 row_h = _fit_height(r.label, label_style, cols[0].width)
                 for c, (text, _) in zip(cols[1:], r.cells, strict=True):
                     row_h = max(row_h, _fit_height(text, _BADGE, c.width - 2 * inset) + 2 * vpad)
-            self.node(
-                f"{name}-{r.key}", r.label, x, top, cols[0].width, row_h, parent=parent, kind=cols[0].kind, wrap=True
-            )
+            heights.append(row_h)
+        width = sum(c.width for c in cols)
+        height = head_h + sum(h + gap for h in heights)
+        x, y = self._point(at, width, height)
+        lefts = [x + sum(c.width for c in cols[:i]) for i in range(len(cols))]
+        for c, cx in zip(cols, lefts, strict=True):
+            self.node(f"{name}-col-{c.key}", c.title, (cx, y), c.width, head_h, parent=parent, kind=c.kind, fill=True)
+        top = y + head_h + gap
+        for r, row_h in zip(rws, heights, strict=True):
+            label_w, kind0 = cols[0].width, cols[0].kind
+            self.node(f"{name}-{r.key}", r.label, (x, top), label_w, row_h, parent=parent, kind=kind0, wrap=True)
             for c, cx, (text, kind) in zip(cols[1:], lefts[1:], r.cells, strict=True):
-                self.badge(
-                    f"{name}-{r.key}-{c.key}",
-                    text,
-                    cx + inset,
-                    top + vpad,
-                    c.width - 2 * inset,
-                    row_h - 2 * vpad,
-                    parent=parent,
-                    kind=kind,
-                )
+                cell_at = (cx + inset, top + vpad)
+                cell_w, cell_h = c.width - 2 * inset, row_h - 2 * vpad
+                self.badge(f"{name}-{r.key}-{c.key}", text, cell_at, cell_w, cell_h, parent=parent, kind=kind)
             top += row_h + gap
-        return Box(x, y, sum(c.width for c in cols), (top - gap if rws else y + head_h) - y)
+        return Box(x, y, width, (top - gap if rws else y + head_h) - y)
 
     def lanes(
         self,
         name: str,
-        x: float,
-        y: float,
+        at: At,
         lanes: Sequence[ColumnSpec],
         steps: Sequence[tuple[str, str]],
         *,
@@ -658,47 +657,41 @@ class Page:
                above and below; consecutive steps are joined by an edge of edge_kind.
         Ids: <name>-lane-<key> (titles), <name>-step-<n> (steps).
         """
-        cols: dict[str, tuple[float, Column]] = {}
-        cx = x
-        for lane in map(_column, lanes):
-            cols[lane.key] = (cx, lane)
-            cx += lane.width + col_gap
+        cols = {c.key: c for c in map(_column, lanes)}
         for key, _ in steps:
             if key not in cols:
                 raise ValueError(f"step in unknown lane {key!r}")
-        for lx, lane in cols.values():
-            self.node(
-                f"{name}-lane-{lane.key}",
-                lane.title,
-                lx,
-                y,
-                lane.width,
-                head_h,
-                parent=parent,
-                kind=lane.kind,
-                fill=True,
-            )
+        self._check_parent(parent)
+        wrap = {**_NODE, "whiteSpace": "wrap"}
+        labels = [(cols[key], f"{step_number(n)} {text}") for n, (key, text) in enumerate(steps, start=1)]
+        heights = [_fit_height(label, wrap, lane.width) + 2 * step_pad for lane, label in labels]
+        width = sum(c.width for c in cols.values()) + col_gap * max(0, len(cols) - 1)
+        height = head_h + sum(gap + h for h in heights)
+        x, y = self._point(at, width, height)
+        lefts: dict[str, float] = {}
+        cx = x
+        for lane in cols.values():
+            lefts[lane.key] = cx
+            title = f"{name}-lane-{lane.key}"
+            self.node(title, lane.title, (cx, y), lane.width, head_h, parent=parent, kind=lane.kind, fill=True)
+            cx += lane.width + col_gap
         top = y + head_h + gap
         prev: Shape | None = None
-        for n, (key, text) in enumerate(steps, start=1):
-            lx, lane = cols[key]
-            label = f"{step_number(n)} {text}"
-            h = _fit_height(label, {**_NODE, "whiteSpace": "wrap"}, lane.width) + 2 * step_pad
+        for n, ((lane, label), h) in enumerate(zip(labels, heights, strict=True), start=1):
+            step_at = (lefts[lane.key], top)
             step = self.node(
-                f"{name}-step-{n}", label, lx, top, lane.width, h, parent=parent, kind=lane.kind, wrap=True
+                f"{name}-step-{n}", label, step_at, lane.width, h, parent=parent, kind=lane.kind, wrap=True
             )
             if prev is not None:
                 self.edge(prev, step, kind=edge_kind, exit=(0.5, 1), entry=(0.5, 0))
             prev = step
             top = step.bottom + gap
-        bottom = prev.bottom if prev else y + head_h
-        return Box(x, y, cx - col_gap - x if cols else 0, bottom - y)
+        return Box(x, y, width, height)
 
     def ladder(
         self,
         name: str,
-        x: float,
-        y: float,
+        at: At,
         left: tuple[str, str | None],
         right: tuple[str, str | None],
         messages: Sequence[Message | None],
@@ -720,10 +713,10 @@ class Page:
             if m is not None and m[0] not in ("<", ">"):
                 raise ValueError(f"direction must be '>' or '<', not {m[0]!r}")
         h = head_h + len(messages) * row + 10
-        lf = self.frame(f"{name}-left", left[0], x, y, lane_w, h, parent=parent, kind=left[1], align="center")
-        rf = self.frame(
-            f"{name}-right", right[0], x + width - lane_w, y, lane_w, h, parent=parent, kind=right[1], align="center"
-        )
+        x, y = self._point(at, width, h)
+        lf = self.frame(f"{name}-left", left[0], (x, y), lane_w, h, parent=parent, kind=left[1], align="center")
+        right_at = (x + width - lane_w, y)
+        rf = self.frame(f"{name}-right", right[0], right_at, lane_w, h, parent=parent, kind=right[1], align="center")
         for i, m in enumerate(messages):
             if m is None:
                 continue
@@ -734,29 +727,58 @@ class Page:
                 self.edge(rf, lf, m[1], kind=edge_kind, exit=(0, f), entry=(1, f))
         return Box(x, y, width, h)
 
-    # ------------------------------------------------------------ restructuring
-    def adopt(self, frame: Shape) -> list[Shape]:
-        """Make the shapes lying inside `frame` its children, so they move with it. Returns them.
+    # ------------------------------------------------------------ groups
+    def group(
+        self,
+        name: str,
+        label: str,
+        members: Sequence[Shape],
+        *,
+        pad: float = 20,
+        kind: str | None = None,
+        fill: bool = True,
+        align: str = "left",
+        dashed: bool = False,
+        proposed: bool = False,
+        style: str = "",
+    ) -> Shape:
+        """A frame around shapes already drawn, which become its children (they move with it in draw.io).
 
-        Only the frame's siblings (shapes with the same parent) are taken; they keep their place and their ids.
-        The frame is moved behind them. Use it to draw a frame around shapes after drawing them.
+        The frame is `pad` larger than the members on every side, with room for its title above them, and at
+        least as wide as the title. The members must share one parent, which becomes the frame's parent; they
+        keep their places and their ids. The frame is drawn behind them.
         """
-        fcell = self._cells.get(frame.id)
-        if fcell is None or not fcell.vertex or not fcell.container:
-            raise ValueError(f"{frame.id!r} is not a container on page {self.key!r}")
-        inside = [
-            c
-            for c in self._vertices
-            if c is not fcell and c.parent == fcell.parent and frame.contains(self._shapes[c.id])
-        ]
-        if not inside:
-            return []
-        for c in inside:
-            s = self._shapes[c.id]
-            c.parent, c.x, c.y = frame.id, s.x - frame.x, s.y - frame.y
-        self._vertices.remove(fcell)
-        self._vertices.insert(self._vertices.index(inside[0]), fcell)
-        return [self._shapes[c.id] for c in inside]
+        if not members:
+            raise ValueError("a group needs at least one member")
+        for m in members:
+            self._check_parent(m)
+        parents = {self._cells[m.id].parent for m in members}
+        if len(parents) != 1:
+            raise ValueError(
+                f"the members of group {name!r} have different parents: {', '.join(sorted(map(str, parents)))}"
+            )
+        (parent_id,) = parents
+        parent = self._shapes.get(parent_id or "")
+        st = self._style(
+            {**_FRAME, "align": align, **self._colors(kind, fill)}, dashed=dashed, proposed=proposed, style=style
+        )
+        bx, by = min(m.x for m in members), min(m.y for m in members)
+        bw, bh = max(m.right for m in members) - bx, max(m.bottom for m in members) - by
+        font = Font.of(st)
+        title_w, title_h = measure(label, font, pad=False) if label.strip() else (0.0, 0.0)
+        title_w += float(st.get("spacingLeft") or 0) + pad
+        title_h += float(st.get("spacingTop") or 0) if title_h else 0.0
+        frame = self._vertex(
+            name, label, (bx - pad, by - pad - title_h), max(bw + 2 * pad, title_w), bh + 2 * pad + title_h, st, parent
+        )
+        fcell = self._vertices.pop()
+        ids = {m.id for m in members}
+        first = next(i for i, c in enumerate(self._vertices) if c.id in ids)
+        self._vertices.insert(first, fcell)
+        for m in members:
+            c = self._cells[m.id]
+            c.parent, c.x, c.y = frame.id, m.x - frame.x, m.y - frame.y
+        return frame
 
 
 class Stack:
@@ -782,8 +804,11 @@ class Stack:
     def space(self, dy: float) -> None:
         self.y += dy
 
-    def _at(self, w: float | None, dx: float) -> tuple[float, float, float]:
-        return self.x + dx, self.y, self.w if w is None else w
+    def _at(self, dx: float) -> Point:
+        return self.x + dx, self.y
+
+    def _w(self, w: float | None) -> float:
+        return self.w if w is None else w
 
     def _placed(self, shape: Shape, gap: float | None) -> Shape:
         self.take(shape.bottom - self.y, gap=gap)
@@ -800,7 +825,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[NodeOptions],
     ) -> Shape:
-        return self._placed(self.page.node(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.node(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def frame(
         self,
@@ -813,7 +838,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[FrameOptions],
     ) -> Shape:
-        return self._placed(self.page.frame(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.frame(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def text(
         self,
@@ -826,7 +851,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[TextOptions],
     ) -> Shape:
-        return self._placed(self.page.text(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.text(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def badge(
         self,
@@ -839,7 +864,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[BadgeOptions],
     ) -> Shape:
-        return self._placed(self.page.badge(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.badge(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def rule(
         self,
@@ -852,7 +877,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[RuleOptions],
     ) -> Shape:
-        return self._placed(self.page.rule(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.rule(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def ellipse(
         self,
@@ -865,7 +890,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[ShapeOptions],
     ) -> Shape:
-        return self._placed(self.page.ellipse(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.ellipse(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def diamond(
         self,
@@ -878,7 +903,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[ShapeOptions],
     ) -> Shape:
-        return self._placed(self.page.diamond(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.diamond(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def cylinder(
         self,
@@ -891,7 +916,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[ShapeOptions],
     ) -> Shape:
-        return self._placed(self.page.cylinder(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.cylinder(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def document(
         self,
@@ -904,7 +929,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[ShapeOptions],
     ) -> Shape:
-        return self._placed(self.page.document(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.document(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def window(
         self,
@@ -917,7 +942,7 @@ class Stack:
         gap: float | None = None,
         **kw: Unpack[ShapeOptions],
     ) -> Shape:
-        return self._placed(self.page.window(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+        return self._placed(self.page.window(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
 
 class Diagram:

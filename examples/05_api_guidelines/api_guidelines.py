@@ -24,8 +24,8 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
 
     p = d.page("naming", "Naming")
-    p.text("title", "REST API guidelines: naming", 0, 0, WIDTH, size=18, bold=True)
-    s = p.stack(0, 50, WIDTH)
+    title = p.text("title", "REST API guidelines: naming", (0, 0), WIDTH, size=18, bold=True)
+    s = p.stack(ad.below(title, 20, align="start"), WIDTH)
     section(
         s,
         "paths",
@@ -48,8 +48,8 @@ def build() -> ad.Diagram:
     )
 
     p = d.page("errors", "Errors")
-    p.text("title", "REST API guidelines: errors", 0, 0, WIDTH, size=18, bold=True)
-    s = p.stack(0, 50, WIDTH)
+    title = p.text("title", "REST API guidelines: errors", (0, 0), WIDTH, size=18, bold=True)
+    s = p.stack(ad.below(title, 20, align="start"), WIDTH)
     section(
         s,
         "status",
@@ -71,9 +71,11 @@ def build() -> ad.Diagram:
     s.text("codes", "Common codes", 24, size=14, bold=True, gap=8)
     codes = [("400", "bad input", "orange"), ("401", "not signed in", "orange"), ("403", "not allowed", "red")]
     codes += [("404", "not found", "grey"), ("409", "conflict", "purple")]
-    top, w = s.take(30), WIDTH / len(codes)
-    for i, (code, meaning, kind) in enumerate(codes):
-        p.badge(f"code-{code}", f"{code} {meaning}", i * w, top, w - 8, kind=kind)
+    w = WIDTH / len(codes) - 8
+    (code, meaning, kind), *rest = codes
+    badge = s.badge(f"code-{code}", f"{code} {meaning}", w=w, kind=kind)
+    for code, meaning, kind in rest:  # a row: each badge 8 px right of the one before
+        badge = p.badge(f"code-{code}", f"{code} {meaning}", ad.right_of(badge, 8), w, kind=kind)
     return d
 
 

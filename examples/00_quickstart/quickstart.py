@@ -1,4 +1,4 @@
-"""The smallest useful diagram: a user, an application frame, two parts inside it, and arrows.
+"""The smallest useful diagram: two parts placed next to each other, a frame around them, a user, and arrows.
 
 Run: uv run python examples/00_quickstart/quickstart.py
 """
@@ -14,10 +14,10 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
     p = d.page("quickstart", "Quickstart")
 
-    user = p.actor("user", "User", 20, 75)
-    app = p.frame("app", "Application", 100, 0, 420, 200, kind="blue")
-    api = p.node("api", "API", 130, 80, 120, parent=app, kind="blue")  # h omitted: fits the label
-    db = p.cylinder("db", "Database", 360, 60, 120, 80, parent=app)
+    api = p.node("api", "API", (0, 0), 120, kind="blue")  # h omitted: fits the label
+    db = p.cylinder("db", "Database", ad.right_of(api, 110), 120, 80)  # 110 px right of api, centred on it
+    app = p.group("app", "Application", [api, db], pad=30, kind="blue")  # a frame sized to its members
+    user = p.actor("user", "User", ad.left_of(app, on=api))  # left of the frame, level with api
 
     p.edge(user, api, "request")
     p.edge(api, db, "query")

@@ -19,7 +19,7 @@ def test_png_names():
 def drawio(tmp_path):
     d = Diagram()
     for key in ("one", "two"):
-        d.page(key).node("a", "A", 0, 0, 40, 20)
+        d.page(key).node("a", "A", (0, 0), 40, 20)
     f = tmp_path / "x.drawio"
     d.save(f)
     return f
@@ -73,11 +73,11 @@ def test_render_reports_draw_io_errors(drawio, monkeypatch):
 
 def test_cli_lint_exit_codes(tmp_path, capsys):
     good = Diagram()
-    good.page("g").node("a", "A", 0, 0, 40, 20)
+    good.page("g").node("a", "A", (0, 0), 40, 20)
     good.save(tmp_path / "good.drawio")
     assert main(["lint", str(tmp_path)]) == 0
     bad = Diagram()
-    bad.page("b").node("a", "<b>A</b>", 0, 0, 40, 20)
+    bad.page("b").node("a", "<b>A</b>", (0, 0), 40, 20)
     (tmp_path / "sub").mkdir()
     bad.save(tmp_path / "sub" / "bad.drawio")
     assert main(["lint", str(tmp_path)]) == 1

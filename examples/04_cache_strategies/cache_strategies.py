@@ -16,7 +16,7 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
     p = d.page("cache", "Cache strategies")
 
-    p.text("title", "Choosing a caching strategy", 0, 0, 750, size=16, bold=True)
+    title = p.text("title", "Choosing a caching strategy", (0, 0), 750, size=16, bold=True)
     columns = [
         ad.Column("property", "", 170, "grey"),
         ad.Column("aside", "Cache-aside", 190, "blue"),
@@ -34,9 +34,9 @@ def build() -> ad.Diagram:
         ad.Row("crash", "Data lost on a crash", [("None", GOOD), ("None", GOOD), ("Unflushed writes", POOR)]),
         ad.Row("effort", "Effort", [("Low", GOOD), ("Medium", FAIR), ("High", POOR)]),
     ]
-    box = p.table("cmp", 0, 40, columns, rows)
+    box = p.table("cmp", ad.below(title, 10, align="start"), columns, rows)
 
-    s = p.stack(0, box.bottom + 20, 120, gap=4)
+    s = p.stack(ad.below(box, 20, align="start"), 120, gap=4)
     s.text("key", "Key", 20, bold=True)
     for kind, label in ((GOOD, "good"), (FAIR, "a trade-off"), (POOR, "a risk")):
         s.badge(f"key-{label.replace(' ', '-')}", label, kind=kind)

@@ -51,6 +51,7 @@ class Theme:
     text_color    the default colour of `text`
     good / bad    the colours of a ✓ / ✕ rule
     default_kind / default_edge   the kinds used when none is given
+    gap           the space between shapes placed with right_of / below / ... when no gap is given
     """
 
     colors: Mapping[str, Colors] = field(default_factory=lambda: DEFAULT_COLORS)
@@ -65,6 +66,7 @@ class Theme:
     bad: str = "#d64545"
     default_kind: str = "grey"
     default_edge: str = "solid"
+    gap: float = 40
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "colors", _frozen(self.colors))

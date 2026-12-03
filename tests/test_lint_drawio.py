@@ -20,52 +20,54 @@ def diagram(fn) -> Diagram:
 
 def test_clean_page():
     def f(p):
-        k = p.frame("box", "Box", 0, 0, 300, 200, kind="green")
-        a = p.node("a", "A", 20, 40, 100, 40, parent=k)
-        b = p.node("b", "B", 160, 40, 100, 40, parent=k)
+        k = p.frame("box", "Box", (0, 0), 300, 200, kind="green")
+        a = p.node("a", "A", (20, 40), 100, 40, parent=k)
+        b = p.node("b", "B", (160, 40), 100, 40, parent=k)
         p.edge(a, b)
-        p.legend("l", "sample", 0, 250)
+        p.legend("l", "sample", (0, 250))
 
     assert lint(diagram(f)) == []
 
 
 def test_overlap_and_outside_parent():
     def f(p):
-        k = p.frame("box", "Box", 0, 0, 200, 100)
-        p.node("a", "A", 20, 40, 100, 40, parent=k)
-        p.node("b", "B", 60, 50, 100, 40, parent=k)  # overlaps a
-        p.node("c", "C", 150, 70, 100, 40, parent=k)  # sticks out of box (and overlaps b)
+        k = p.frame("box", "Box", (0, 0), 200, 100)
+        p.node("a", "A", (20, 40), 100, 40, parent=k)
+        p.node("b", "B", (60, 50), 100, 40, parent=k)  # overlaps a
+        p.node("c", "C", (150, 70), 100, 40, parent=k)  # sticks out of box (and overlaps b)
 
     assert errors(diagram(f)) == {"no-overlap", "inside-parent"}
 
 
 def test_touching_shapes_do_not_overlap():
     def f(p):
-        p.node("a", "A", 0, 0, 100, 40)
-        p.node("b", "B", 100, 0, 100, 40)
-        p.node("c", "C", 0, 40, 100, 40)
+        p.node("a", "A", (0, 0), 100, 40)
+        p.node("b", "B", (100, 0), 100, 40)
+        p.node("c", "C", (0, 40), 100, 40)
 
     assert errors(diagram(f)) == set()
 
 
-def test_shape_inside_container_must_be_child_and_adopt_fixes_it():
+def test_shape_inside_container_must_be_child_and_group_avoids_it():
     d = Diagram()
     p = d.page("t", "test")
-    box = p.frame("box", "Box", 0, 0, 300, 200)
-    p.node("loose", "Loose", 20, 40, 100, 40)
+    p.frame("box", "Box", (0, 0), 300, 200)
+    p.node("loose", "Loose", (20, 40), 100, 40)
     assert errors(d) == {"container-child"}
-    p.adopt(box)
+    d = Diagram()
+    p = d.page("t", "test")
+    p.group("box", "Box", [p.node("member", "Member", (20, 40), 100, 40)])
     assert errors(d) == set()
 
 
 def test_html_label_bad_id_and_dangling_edge():
-    pages = diagram(lambda p: p.edge(p.node("a", "<b>A</b>", 0, 0, 100, 40), "t.missing")).data()
+    pages = diagram(lambda p: p.edge(p.node("a", "<b>A</b>", (0, 0), 100, 40), "t.missing")).data()
     pages[0].cells.append(Cell(id="Bad Id", parent="1", value="x", vertex=True, w=10, h=10, x=500))
     assert errors(pages) == {"plain-label", "id-format", "edge-connected"}
 
 
 def test_ignore_and_unknown_rule():
-    pages = diagram(lambda p: p.node("a", "<b>A</b>", 0, 0, 100, 40)).data()
+    pages = diagram(lambda p: p.node("a", "<b>A</b>", (0, 0), 100, 40)).data()
     assert errors(pages, ignore=["plain-label"]) == set()
     with pytest.raises(ValueError):
         lint(pages, ignore=["nope"])
@@ -94,7 +96,7 @@ def test_parent_cycle_does_not_hang():
 
 def test_roundtrip(tmp_path):
     d = diagram(
-        lambda p: p.edge(p.node("a", "A", 0, 0, 100, 40), p.node("b", "B", 0, 100, 100.25, 40), points=[(5, 70)])
+        lambda p: p.edge(p.node("a", "A", (0, 0), 100, 40), p.node("b", "B", (0, 100), 100.25, 40), points=[(5, 70)])
     )
     f = tmp_path / "x.drawio"
     d.save(f)

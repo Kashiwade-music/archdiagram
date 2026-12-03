@@ -8,46 +8,46 @@
           <mxGeometry x="0" y="0" width="620" height="27.6" as="geometry" />
         </mxCell>
         <mxCell id="naming.paths" value="Paths" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="0" y="50" width="620" height="24" as="geometry" />
+          <mxGeometry x="0" y="47.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="naming.plural-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="0" y="91" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="88.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="naming.plural" value="Plural nouns for collections: GET /orders" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="30" y="82" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="79.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="naming.verbs-mark" value="✕" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#d64545;fontColor=#d64545;" vertex="1" parent="1">
-          <mxGeometry x="0" y="137" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="134.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="naming.verbs" value="Verbs in paths: GET /getOrders" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="30" y="128" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="125.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="naming.shallow-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="0" y="183" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="180.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="naming.shallow" value="One level of nesting: GET /orders/42/items" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="30" y="174" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="171.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="naming.deep-mark" value="✕" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#d64545;fontColor=#d64545;" vertex="1" parent="1">
-          <mxGeometry x="0" y="229" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="226.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="naming.deep" value="Deep nesting: GET /users/7/orders/42/items/3/notes" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="30" y="220" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="217.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="naming.params" value="Parameters" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="0" y="282" width="620" height="24" as="geometry" />
+          <mxGeometry x="0" y="279.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="naming.query-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="0" y="323" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="320.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="naming.query" value="Filter with query parameters: GET /orders?status=open" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="30" y="314" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="311.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="naming.in-path-mark" value="✕" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#d64545;fontColor=#d64545;" vertex="1" parent="1">
-          <mxGeometry x="0" y="369" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="366.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="naming.in-path" value="Filters as path segments: GET /orders/open" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="30" y="360" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="357.6" width="590" height="40" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -61,52 +61,52 @@
           <mxGeometry x="0" y="0" width="620" height="27.6" as="geometry" />
         </mxCell>
         <mxCell id="errors.status" value="Status codes" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="0" y="50" width="620" height="24" as="geometry" />
+          <mxGeometry x="0" y="47.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="errors.right-code-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="0" y="91" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="88.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="errors.right-code" value="The status code says what happened: 404 when the order does not exist" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="30" y="82" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="79.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="errors.always-200-mark" value="✕" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#d64545;fontColor=#d64545;" vertex="1" parent="1">
-          <mxGeometry x="0" y="137" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="134.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="errors.always-200" value="Always 200, with {&quot;error&quot;: &quot;not found&quot;} in the body" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="30" y="128" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="125.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="errors.shape" value="Error body" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="0" y="190" width="620" height="24" as="geometry" />
+          <mxGeometry x="0" y="187.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="errors.one-shape-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="0" y="231" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="228.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="errors.one-shape" value="One shape everywhere: {code, message, details}" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#2e9e5b;" vertex="1" parent="1">
-          <mxGeometry x="30" y="222" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="219.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="errors.many-shapes-mark" value="✕" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#d64545;fontColor=#d64545;" vertex="1" parent="1">
-          <mxGeometry x="0" y="277" width="22" height="22" as="geometry" />
+          <mxGeometry x="0" y="274.6" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="errors.many-shapes" value="A different error format for each endpoint" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="30" y="268" width="590" height="40" as="geometry" />
+          <mxGeometry x="30" y="265.6" width="590" height="40" as="geometry" />
         </mxCell>
         <mxCell id="errors.codes" value="Common codes" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
-          <mxGeometry x="0" y="330" width="620" height="24" as="geometry" />
+          <mxGeometry x="0" y="327.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="errors.code-400" value="400 bad input" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
-          <mxGeometry x="0" y="362" width="116" height="30" as="geometry" />
+          <mxGeometry x="0" y="359.6" width="116" height="30" as="geometry" />
         </mxCell>
         <mxCell id="errors.code-401" value="401 not signed in" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">
-          <mxGeometry x="124" y="362" width="116" height="30" as="geometry" />
+          <mxGeometry x="124" y="359.6" width="116" height="30" as="geometry" />
         </mxCell>
         <mxCell id="errors.code-403" value="403 not allowed" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fdecec;strokeColor=#d64545;" vertex="1" parent="1">
-          <mxGeometry x="248" y="362" width="116" height="30" as="geometry" />
+          <mxGeometry x="248" y="359.6" width="116" height="30" as="geometry" />
         </mxCell>
         <mxCell id="errors.code-404" value="404 not found" style="rounded=1;arcSize=40;fontSize=11;fillColor=#f7f7f7;strokeColor=#888888;" vertex="1" parent="1">
-          <mxGeometry x="372" y="362" width="116" height="30" as="geometry" />
+          <mxGeometry x="372" y="359.6" width="116" height="30" as="geometry" />
         </mxCell>
         <mxCell id="errors.code-409" value="409 conflict" style="rounded=1;arcSize=40;fontSize=11;fillColor=#f4eef8;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="496" y="362" width="116" height="30" as="geometry" />
+          <mxGeometry x="496" y="359.6" width="116" height="30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
