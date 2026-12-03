@@ -12,13 +12,22 @@ from pathlib import Path
 
 from .drawio import load
 
-_CANDIDATES = (
+_INSTALLS: tuple[str, ...] = (
     r"C:\Program Files\draw.io\draw.io.exe",
-    os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "draw.io", "draw.io.exe"),
     "/Applications/draw.io.app/Contents/MacOS/draw.io",
     "/opt/drawio/drawio",
     "/snap/bin/drawio",
 )
+
+
+def _installs() -> list[str]:
+    """The usual install places, absolute only; the per-user Windows one only where LOCALAPPDATA is set."""
+    places = list(_INSTALLS)
+    if local := os.environ.get("LOCALAPPDATA"):
+        places.insert(1, os.path.join(local, "Programs", "draw.io", "draw.io.exe"))
+    return places
+
+
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -28,7 +37,7 @@ def drawio_executable() -> str:
         if Path(env).is_file():
             return env
         raise FileNotFoundError(f"DRAWIO_EXE is set to {env!r}, which does not exist")
-    for c in (shutil.which("draw.io"), shutil.which("drawio"), *_CANDIDATES):
+    for c in (shutil.which("draw.io"), shutil.which("drawio"), *_installs()):
         if c and Path(c).is_file():
             return c
     raise FileNotFoundError("draw.io desktop was not found; install it or set DRAWIO_EXE")
