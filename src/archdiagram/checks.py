@@ -212,7 +212,7 @@ def _text_fit(c: Cell) -> str | None:
         return None
     shape = "ellipse" if "ellipse" in st else "rhombus" if "rhombus" in st else None
     _, th, avail = text_block(label, font, c.w, c.h, shape)
-    problems = []
+    problems: list[str] = []
     # in an ellipse or rhombus, text as tall as the shape has no usable width: only the height is reported
     if not font.wrap and (shape is None or th < c.h):
         need = max(line_width(line, font) for line in label.split("\n"))

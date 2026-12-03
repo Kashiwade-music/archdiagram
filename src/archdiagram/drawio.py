@@ -88,7 +88,7 @@ class Cell:
     id: str
     parent: str | None = None
     value: str = ""
-    style: Style = field(default_factory=dict)
+    style: Style = field(default_factory=dict[str, str | None])
     vertex: bool = False
     edge: bool = False
     source: str | None = None
@@ -98,7 +98,7 @@ class Cell:
     w: float = 0.0
     h: float = 0.0
     relative: bool = False  # relative geometry: an edge label placed along its edge, not a shape of its own
-    points: list[Point] = field(default_factory=list)
+    points: list[Point] = field(default_factory=list[Point])
     source_point: Point | None = None
     target_point: Point | None = None
 
@@ -118,7 +118,7 @@ class PageData:
 
     key: str
     name: str
-    cells: list[Cell] = field(default_factory=list)
+    cells: list[Cell] = field(default_factory=list[Cell])
     compressed: bool = False  # stored compressed in the file it was loaded from
 
     @staticmethod
@@ -193,9 +193,10 @@ def loads(xml: str) -> list[PageData]:
     for d in root.iter("diagram"):
         page = PageData(key=d.get("id", ""), name=d.get("name", ""))
         model = d.find("mxGraphModel")
-        if model is None and (d.text or "").strip():
+        text = (d.text or "").strip()
+        if model is None and text:
             page.compressed = True
-            model = _inflate(d.text.strip())
+            model = _inflate(text)
         if model is not None:
             page.cells = _cells(model)
         pages.append(page)
@@ -251,10 +252,10 @@ def _write_cell(root: ET.Element, c: Cell) -> None:
         attrs["target"] = c.target
     el = ET.SubElement(root, "mxCell", attrs)
     if c.vertex:
-        g = {"x": _fmt(c.x), "y": _fmt(c.y), "width": _fmt(c.w), "height": _fmt(c.h)}
+        geo = {"x": _fmt(c.x), "y": _fmt(c.y), "width": _fmt(c.w), "height": _fmt(c.h)}
         if c.relative:
-            g["relative"] = "1"
-        ET.SubElement(el, "mxGeometry", {**g, "as": "geometry"})
+            geo["relative"] = "1"
+        ET.SubElement(el, "mxGeometry", {**geo, "as": "geometry"})
     elif c.edge:
         g = ET.SubElement(el, "mxGeometry", {"relative": "1", "as": "geometry"})
         if c.source_point:

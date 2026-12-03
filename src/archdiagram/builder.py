@@ -19,9 +19,9 @@ from __future__ import annotations
 import math
 import os
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple
+from typing import Literal, NamedTuple, TypedDict, Unpack
 
 from .drawio import LAYER_ID, Box, Cell, PageData, Point, Style, dumps, parse_style, save
 from .textfit import Font, measure
@@ -88,6 +88,69 @@ class Row(NamedTuple):
     label: str
     cells: Sequence[tuple[str, str | None]]
     h: float | None = None
+
+
+type ColumnSpec = Column | tuple[str, str, float] | tuple[str, str, float, str | None]
+type Cells = Sequence[tuple[str, str | None]]
+type RowSpec = Row | tuple[str, str, Cells] | tuple[str, str, Cells, float | None]
+type Message = tuple[Literal[">", "<"], str]
+
+
+class ShapeOptions(TypedDict, total=False):
+    """Keywords of ellipse, diamond, cylinder, document and window (for Stack)."""
+
+    kind: str | None
+    fill: bool
+    dashed: bool
+    proposed: bool
+    style: str
+
+
+class FrameOptions(ShapeOptions, total=False):
+    align: str
+
+
+class NodeOptions(ShapeOptions, total=False):
+    wrap: bool
+
+
+class TextOptions(TypedDict, total=False):
+    size: float
+    bold: bool
+    color: str | None
+    align: str
+    wrap: bool
+    style: str
+
+
+class BadgeOptions(TypedDict, total=False):
+    kind: str | None
+    wrap: bool
+    dashed: bool
+    style: str
+
+
+class RuleOptions(TypedDict, total=False):
+    good: bool
+    wrap: bool
+    mark_dy: float
+    style: str
+
+
+def _column(c: ColumnSpec) -> Column:
+    if isinstance(c, Column):
+        return c
+    if len(c) == 3:
+        return Column(c[0], c[1], c[2])
+    return Column(c[0], c[1], c[2], c[3])
+
+
+def _row(r: RowSpec) -> Row:
+    if isinstance(r, Row):
+        return r
+    if len(r) == 3:
+        return Row(r[0], r[1], r[2])
+    return Row(r[0], r[1], r[2], r[3])
 
 
 def _ref(end: End) -> str:
@@ -522,8 +585,8 @@ class Page:
         name: str,
         x: float,
         y: float,
-        columns: Sequence[Column | tuple],
-        rows: Sequence[Row | tuple],
+        columns: Sequence[ColumnSpec],
+        rows: Sequence[RowSpec],
         *,
         parent: Shape | None = None,
         head_h: float = 30,
@@ -538,8 +601,8 @@ class Page:
               h=None is as tall as its tallest label or cell (cells get vpad above and below, inset at the sides).
         Ids: <name>-col-<key> (header), <name>-<key> (row label), <name>-<key>-<column key> (cell).
         """
-        cols = [Column(*c) for c in columns]
-        rws = [Row(*r) for r in rows]
+        cols = [_column(c) for c in columns]
+        rws = [_row(r) for r in rows]
         if not cols:
             raise ValueError("a table needs at least one column")
         for r in rws:
@@ -578,7 +641,7 @@ class Page:
         name: str,
         x: float,
         y: float,
-        lanes: Sequence[Column | tuple],
+        lanes: Sequence[ColumnSpec],
         steps: Sequence[tuple[str, str]],
         *,
         parent: Shape | None = None,
@@ -597,7 +660,7 @@ class Page:
         """
         cols: dict[str, tuple[float, Column]] = {}
         cx = x
-        for lane in (Column(*c) for c in lanes):
+        for lane in map(_column, lanes):
             cols[lane.key] = (cx, lane)
             cx += lane.width + col_gap
         for key, _ in steps:
@@ -638,7 +701,7 @@ class Page:
         y: float,
         left: tuple[str, str | None],
         right: tuple[str, str | None],
-        messages: Sequence[tuple[str, str] | None],
+        messages: Sequence[Message | None],
         *,
         parent: Shape | None = None,
         row: float = 34,
@@ -696,37 +759,13 @@ class Page:
         return [self._shapes[c.id] for c in inside]
 
 
-def _stacked(method: str) -> Callable[..., Shape]:
-    def place(
-        self: Stack,
-        name: str,
-        label: str,
-        h: float | None = None,
-        *,
-        w: float | None = None,
-        dx: float = 0,
-        gap: float | None = None,
-        **kw: Any,
-    ) -> Shape:
-        top = self.y
-        shape = getattr(self.page, method)(
-            name, label, self.x + dx, top, self.w if w is None else w, h, parent=self.parent, **kw
-        )
-        self.take(shape.bottom - top, gap=gap)
-        return shape
-
-    place.__name__ = place.__qualname__ = method
-    place.__doc__ = f"Page.{method} at the next place: (name, label, h=None, *, w, dx, gap, ...)."
-    return place
-
-
 class Stack:
     """Shapes placed one below another, at the same x and width.
 
-    Each shape goes at `y`; after it, `y` moves to its bottom plus `gap`. Each call can override w (the width),
-    dx (a shift of the left edge) and gap (the space after this shape); other keywords go to the Page method.
-    `bottom` is the bottom edge of the last shape (or the start y). take(h) reserves room for something placed
-    by hand and returns its top; space(dy) adds room.
+    Each shape goes at `y`; after it, `y` moves to its bottom plus `gap`. Every method takes the Page method's
+    (name, label) and h=None, then w (the width), dx (a shift of the left edge), gap (the space after this
+    shape) and the Page method's other keywords. `bottom` is the bottom edge of the last shape (or the start y).
+    take(h) reserves room for something placed by hand and returns its top; space(dy) adds room.
     """
 
     def __init__(self, page: Page, x: float, y: float, w: float, *, gap: float = 6, parent: Shape | None = None):
@@ -743,16 +782,142 @@ class Stack:
     def space(self, dy: float) -> None:
         self.y += dy
 
-    node = _stacked("node")
-    frame = _stacked("frame")
-    text = _stacked("text")
-    badge = _stacked("badge")
-    rule = _stacked("rule")
-    ellipse = _stacked("ellipse")
-    diamond = _stacked("diamond")
-    cylinder = _stacked("cylinder")
-    document = _stacked("document")
-    window = _stacked("window")
+    def _at(self, w: float | None, dx: float) -> tuple[float, float, float]:
+        return self.x + dx, self.y, self.w if w is None else w
+
+    def _placed(self, shape: Shape, gap: float | None) -> Shape:
+        self.take(shape.bottom - self.y, gap=gap)
+        return shape
+
+    def node(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[NodeOptions],
+    ) -> Shape:
+        return self._placed(self.page.node(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def frame(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[FrameOptions],
+    ) -> Shape:
+        return self._placed(self.page.frame(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def text(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[TextOptions],
+    ) -> Shape:
+        return self._placed(self.page.text(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def badge(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[BadgeOptions],
+    ) -> Shape:
+        return self._placed(self.page.badge(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def rule(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[RuleOptions],
+    ) -> Shape:
+        return self._placed(self.page.rule(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def ellipse(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[ShapeOptions],
+    ) -> Shape:
+        return self._placed(self.page.ellipse(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def diamond(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[ShapeOptions],
+    ) -> Shape:
+        return self._placed(self.page.diamond(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def cylinder(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[ShapeOptions],
+    ) -> Shape:
+        return self._placed(self.page.cylinder(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def document(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[ShapeOptions],
+    ) -> Shape:
+        return self._placed(self.page.document(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
+
+    def window(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[ShapeOptions],
+    ) -> Shape:
+        return self._placed(self.page.window(name, label, *self._at(w, dx), h, parent=self.parent, **kw), gap)
 
 
 class Diagram:

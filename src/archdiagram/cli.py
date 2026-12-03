@@ -12,6 +12,7 @@ A PATH is a .drawio file or a directory (searched recursively). Without PATH, th
 from __future__ import annotations
 
 import argparse
+import io
 import sys
 from pathlib import Path
 
@@ -54,7 +55,7 @@ def _render(files: list[Path], a: argparse.Namespace) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     for s in (sys.stdout, sys.stderr):
-        if hasattr(s, "reconfigure"):
+        if isinstance(s, io.TextIOWrapper):
             s.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(
         prog="archdiagram", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter

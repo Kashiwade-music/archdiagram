@@ -24,7 +24,7 @@ Repository = "https://github.com/Kashiwade-music/archdiagram"
 archdiagram = "archdiagram.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["mypy>=1.11", "pyright>=1.1.380", "pytest>=8", "ruff>=0.6"]
 
 [build-system]
 requires = ["uv_build>=0.11.29,<0.12.0"]
@@ -40,3 +40,13 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # labels and docs use full-width characters on purpose
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src"]
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
