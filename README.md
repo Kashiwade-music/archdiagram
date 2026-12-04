@@ -98,8 +98,8 @@ p.ladder(name, at, left, right, messages, *, parent=None, row=34, width=900, lan
 
 ### Placing shapes
 
-Give the first shape coordinates and place the others next to shapes already drawn. There is no automatic
-layout: you say where each shape goes, relative to another.
+Give the first shape coordinates and place the others next to or inside shapes already drawn. There is no
+automatic layout: you say where each shape goes, relative to another.
 
 ```python
 lb = p.node("lb", "Load balancer", (0, 0), 130, 40)
@@ -113,6 +113,16 @@ note = p.text("note", "...", ad.below(box, 10, align="start"), 400)  # box: what
 `Shape` or `Box` (figures and legends return one). The side fixes one axis; on the other, the new shape is aligned
 with `on` (default `ref`): `"center"`, `"start"` (top / left edges) or `"end"` (bottom / right edges). A shape
 with `h=None` is sized first, then placed.
+
+```python
+item = p.node("item", "Item", ad.inside(frame, left=16, top=44), 110, parent=frame)
+key = p.legend("key", "data flow", ad.inside(frame, right=10, bottom=10), parent=frame)
+```
+
+`inside(ref, *, left=None, top=None, right=None, bottom=None)` measures each axis from one edge of `ref`, or
+centres the shape on an axis given neither; giving both `left` and `right` (or `top` and `bottom`) is an error.
+Offsets start at `ref`'s edges: a frame's title is not left out, so `top` must clear it. `inside` does not make
+the shape a child: pass `parent=` as well (lint's `container-child` reports a shape left out).
 
 ```python
 tier = p.group("data", "Data tier", [cache, db], pad=20, kind="yellow", dashed=True)

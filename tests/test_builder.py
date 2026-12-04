@@ -377,3 +377,29 @@ def test_bounds():
     p.node("a", "A", (10, 20), 50, 20)
     p.node("b", "B", (100, 5), 50, 100)
     assert p.bounds() == Box(10, 5, 140, 100)
+
+
+def test_inside_measures_from_the_edges_of_its_box():
+    for origin in ((300, 200), (-40, 15)):
+        p = page()
+        frame = p.frame("f", "Frame", origin, 260, 120)
+        item = p.node("item", "Item", ad.inside(frame, left=16, top=44), 110, 36, parent=frame)
+        assert (item.x - frame.x, item.y - frame.y) == (16, 44)
+        assert (cell(p, "t.f.item").x, cell(p, "t.f.item").y) == (16, 44)  # stored relative to the frame
+        nxt = p.node("next", "Next", ad.right_of(item, 10), 100, 36, parent=frame)  # siblings placed as usual
+        assert nxt.x == item.right + 10
+
+
+def test_inside_far_edges_centre_and_fitted_heights():
+    p = page()
+    f = p.frame("f", "F", (0, 0), 200, 100)
+    corner = p.node("c", "a\nb", ad.inside(f, right=10, bottom=10), 50, parent=f)  # h fitted first
+    assert (corner.right, corner.bottom) == (190, pytest.approx(90))
+    assert p.node("m", "x", ad.inside(f), 40, 20, parent=f) == Shape(80, 40, 40, 20, id="t.f.m")
+    assert p.node("t", "x", ad.inside(f, top=30), 40, 20, parent=f) == Shape(80, 30, 40, 20, id="t.f.t")
+    legend = p.legend("l", "key", ad.inside(f, left=4, bottom=4), parent=f)
+    assert (legend.x, legend.bottom) == (4, 96)
+    with pytest.raises(ValueError, match="left and right"):
+        ad.inside(f, left=1, right=1)
+    with pytest.raises(ValueError, match="top and bottom"):
+        ad.inside(f, top=1, bottom=1)

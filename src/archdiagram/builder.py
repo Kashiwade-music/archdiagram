@@ -1,8 +1,8 @@
 """Build .drawio diagrams in code.
 
-A shape goes at `at`: its top-left corner (x, y) in page coordinates, or a place next to a shape already drawn
-(right_of / left_of / below / above, see layout). Inside a container the builder stores coordinates relative to
-the parent, so the container can be dragged in draw.io together with its contents.
+A shape goes at `at`: its top-left corner (x, y) in page coordinates, or a place next to or inside a shape already
+drawn (right_of / left_of / below / above / inside, see layout). Inside a container the builder stores coordinates
+relative to the parent, so the container can be dragged in draw.io together with its contents.
 
 Every shape has a `name`; its id is `<page key>.<name>`, or `<parent id>.<name>` inside a parent. Shape methods
 return a `Shape` (its id and absolute box), which you pass on as `parent=` or as an edge end.

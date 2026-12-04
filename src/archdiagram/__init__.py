@@ -20,7 +20,7 @@ from .builder import Column, Diagram, Page, Row, Shape, Stack
 from .checks import RULES, Issue, lint
 from .drawio import Box, Cell, PageData, load
 from .export import render
-from .layout import Place, above, below, left_of, right_of
+from .layout import Place, above, below, inside, left_of, right_of
 from .textfit import Font, measure
 from .theme import Theme
 
@@ -41,6 +41,7 @@ __all__ = [
     "Theme",
     "above",
     "below",
+    "inside",
     "left_of",
     "lint",
     "load",
