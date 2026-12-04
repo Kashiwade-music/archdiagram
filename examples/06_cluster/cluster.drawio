@@ -1,0 +1,78 @@
+<mxfile host="archdiagram" agent="archdiagram">
+  <diagram id="cluster" name="Cluster">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cluster.cluster" value="Cluster" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=left;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="500" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.cluster.ingress" value="Ingress" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+          <mxGeometry x="30" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.cluster.web" value="Web" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+          <mxGeometry x="190" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.cluster.api" value="API" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+          <mxGeometry x="350" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.cluster.jobs" value="Jobs" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+          <mxGeometry x="350" y="150" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.cluster.metrics" value="Metrics" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="cluster.cluster">
+          <mxGeometry x="30" y="150" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.user" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fontSize=12;fontStyle=1;strokeWidth=2;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
+          <mxGeometry x="-66" y="45" width="26" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.legend-calls" value="request" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="46" y="320" width="120" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.legend-jobs" value="background job" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="232" y="320" width="120" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.legend-report" value="metrics report" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="418" y="320" width="120" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.edge.user--cluster.ingress" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="cluster.user" target="cluster.cluster.ingress">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.edge.cluster.ingress--cluster.web" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="cluster.cluster" source="cluster.cluster.ingress" target="cluster.cluster.web">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.edge.cluster.web--cluster.api" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="cluster.cluster" source="cluster.cluster.web" target="cluster.cluster.api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.edge.cluster.api--cluster.jobs" value="enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#0f9d8a;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="cluster.cluster" source="cluster.cluster.api" target="cluster.cluster.jobs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster.edge.cluster.jobs--cluster.metrics" value="report" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=1 3;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="cluster.cluster" source="cluster.cluster.jobs" target="cluster.cluster.metrics">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="270" />
+              <mxPoint x="90" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cluster.legend.calls" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="329" as="sourcePoint" />
+            <mxPoint x="40" y="329" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cluster.legend.jobs" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#0f9d8a;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="186" y="329" as="sourcePoint" />
+            <mxPoint x="226" y="329" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cluster.legend.report" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=1 3;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="372" y="329" as="sourcePoint" />
+            <mxPoint x="412" y="329" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

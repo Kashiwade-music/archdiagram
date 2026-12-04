@@ -63,8 +63,18 @@ class Box:
         return self.y + self.h
 
     @property
+    def cx(self) -> float:
+        """The x of the centre."""
+        return self.x + self.w / 2
+
+    @property
+    def cy(self) -> float:
+        """The y of the centre."""
+        return self.y + self.h / 2
+
+    @property
     def center(self) -> Point:
-        return self.x + self.w / 2, self.y + self.h / 2
+        return self.cx, self.cy
 
     def contains(self, other: Box, eps: float = EPS) -> bool:
         return (
@@ -83,7 +93,8 @@ class Box:
 
 @dataclass(slots=True)
 class Cell:
-    """One mxCell. Vertex geometry is relative to the parent vertex (or to the layer); edge points are absolute."""
+    """One mxCell. Geometry (a vertex's x / y, an edge's points and end points) is relative to the parent
+    vertex's top-left corner; under a layer it is in page coordinates."""
 
     id: str
     parent: str | None = None

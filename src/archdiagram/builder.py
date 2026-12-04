@@ -2,7 +2,8 @@
 
 A shape goes at `at`: its top-left corner (x, y) in page coordinates, or a place next to or inside a shape already
 drawn (right_of / left_of / below / above / inside, see layout). Inside a container the builder stores coordinates
-relative to the parent, so the container can be dragged in draw.io together with its contents.
+relative to the parent, so the container can be dragged in draw.io together with its contents. Edges are stored
+the same way, under the innermost shape that holds both their ends, so their waypoints move with that shape.
 
 Every shape has a `name`; its id is `<page key>.<name>`, or `<parent id>.<name>` inside a parent. Shape methods
 return a `Shape` (its id and absolute box), which you pass on as `parent=` or as an edge end.
@@ -21,7 +22,7 @@ import math
 import os
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal, NamedTuple, TypedDict, Unpack
 
 from .drawio import LAYER_ID, Box, Cell, PageData, Point, Style, dumps, parse_style, save
@@ -179,6 +180,7 @@ class Page:
         self._edges: list[Cell] = []  # drawn above every vertex
         self._cells: dict[str, Cell] = {}
         self._shapes: dict[str, Shape] = {}
+        self._legend_labels: dict[str, str] = {}  # legend line id -> its label's id: the line goes where the label is
 
     def __repr__(self) -> str:
         return f"Page({self.key!r}, {self.name!r}, {len(self._vertices)} shapes, {len(self._edges)} edges)"
@@ -205,8 +207,46 @@ class Page:
         return Box(x, y, max(b.right for b in s) - x, max(b.bottom for b in s) - y)
 
     def data(self) -> PageData:
-        """The page as draw.io cells: the root and layer, the shapes, then the edges (so lines are drawn on top)."""
-        return PageData(self.key, self.name, [*PageData.base_cells(), *self._vertices, *self._edges])
+        """The page as draw.io cells: the root and layer, the shapes, then the edges (so lines are drawn on top).
+
+        Each edge goes under the innermost shape holding both its ends (one end itself, when it holds the other;
+        the layer when nothing does), with its points relative to that shape, as draw.io does when you connect
+        shapes. It is decided here, not when the edge is drawn, because `group` can change parents later.
+        """
+        edges = [self._edge_cell(c) for c in self._edges]
+        return PageData(self.key, self.name, [*PageData.base_cells(), *self._vertices, *edges])
+
+    def _chain(self, cid: str | None) -> list[str]:
+        """The id and the ids of the shapes above it, then the layer. Just the layer for an id not on the page."""
+        out: list[str] = []
+        c = self._cells.get(cid or "")
+        while c is not None and c.vertex:
+            out.append(c.id)
+            c = self._cells.get(c.parent or "")
+        out.append(LAYER_ID)
+        return out
+
+    def _edge_cell(self, c: Cell) -> Cell:
+        """An edge as stored: under its parent (see data), with geometry relative to it. `c` is in page coordinates."""
+        if c.id in self._legend_labels:
+            parent = self._cells[self._legend_labels[c.id]].parent or LAYER_ID
+        else:
+            holds_target = set(self._chain(c.target))
+            parent = next(p for p in self._chain(c.source) if p in holds_target)
+        if parent == LAYER_ID:
+            return c
+        ox, oy = self._shapes[parent].x, self._shapes[parent].y
+
+        def move(p: Point) -> Point:
+            return p[0] - ox, p[1] - oy
+
+        return replace(
+            c,
+            parent=parent,
+            points=[move(p) for p in c.points],
+            source_point=c.source_point and move(c.source_point),
+            target_point=c.target_point and move(c.target_point),
+        )
 
     # ------------------------------------------------------------ the core
     def _new_id(self, name: str, parent: Shape | None) -> str:
@@ -523,7 +563,9 @@ class Page:
         """An arrow from src to dst. Returns its id, `<page key>.edge.<src>--<dst>` (with -2, -3, … if repeated).
 
         exit / entry: where it leaves src / enters dst, as fractions of the shape's (width, height).
-        points: waypoints in page coordinates. both: arrowheads at both ends. straight: no orthogonal routing.
+        points: waypoints in page coordinates, e.g. (frame.x + 16, src.cy). They are stored relative to the shape
+        the edge goes under (see data), so they move with it in draw.io.
+        both: arrowheads at both ends. straight: no orthogonal routing.
         """
         s, d = _ref(src), _ref(dst)
         local = s.removeprefix(f"{self.key}.") + "--" + d.removeprefix(f"{self.key}.")
@@ -560,6 +602,7 @@ class Page:
         """A legend entry, 18 high: a 40 px sample line of an edge kind, then its label. Returns its box.
 
         The line is `<page key>.legend.<name>` (lint does not ask it to connect); the label is `legend-<name>`.
+        The line goes under the label's parent, so it moves with it.
         """
         cid = f"{self.key}.{LEGEND}.{name}"
         if not NAME_RE.fullmatch(name) or cid in self._cells:
@@ -567,10 +610,11 @@ class Page:
         st = {**parse_style(self.theme.edge_base), **parse_style(self.theme.edge(kind)), **parse_style(style)}
         text_w = max(120.0, math.ceil(measure(label, Font(11), pad=False)[0]))
         x, y = self._point(at, 46 + text_w, 18)
-        self.text(f"legend-{name}", label, (x + 46, y), text_w, 18, parent=parent, size=11)
+        text = self.text(f"legend-{name}", label, (x + 46, y), text_w, 18, parent=parent, size=11)
         cell = Cell(id=cid, parent=LAYER_ID, style=st, edge=True, source_point=(x, y + 9), target_point=(x + 40, y + 9))
         self._edges.append(cell)
         self._cells[cid] = cell
+        self._legend_labels[cid] = text.id
         return Box(x, y, 46 + text_w, 18)
 
     # ------------------------------------------------------------ figures

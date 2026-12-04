@@ -20,6 +20,7 @@ RULES: Mapping[str, str] = MappingProxyType(
         "id-format": "ids are `page.region.element` (lowercase ASCII), share one prefix, unique in the file",
         "plain-label": "labels are plain text, not HTML",
         "edge-connected": "edges have an existing source and target (ids with `.legend.` are exempt)",
+        "edge-parent": "an edge lies under the innermost shape holding both its ends, so its waypoints move with it",
         "container-child": "a shape lying entirely inside a container is that container's descendant",
         "inside-parent": "a child does not stick out of its parent",
         "no-overlap": "shapes with the same parent do not overlap",
@@ -119,6 +120,19 @@ def _check_page(
                     add("error", c.id, "edge-connected", f"edge has no {end}; connect it to a shape")
                 elif ref not in cells:
                     add("error", c.id, "edge-connected", f"{end} '{ref}' does not exist")
+            ends = [cells[e] for e in (c.source, c.target) if e in cells]
+            if len(ends) == 2 and all(e.vertex for e in ends):  # edges ending on edges are not checked
+                holds_target = set(_chain(ends[1].id, cells))
+                owner = next((p for p in _chain(ends[0].id, cells) if p in holds_target), None)
+                # an owner without a parent is the root: the ends are on different layers, which draw.io allows
+                if owner is not None and cells[owner].parent is not None and c.parent != owner:
+                    add(
+                        "error",
+                        c.id,
+                        "edge-parent",
+                        f"edge is under '{c.parent}'; put it under '{owner}', the innermost cell holding both ends "
+                        "(draw.io does this when you connect shapes), so its waypoints move with them",
+                    )
 
     # geometry, once per id (a repeated id is reported above). Edge labels (vertices with relative geometry)
     # are placed along their edge and not checked.
@@ -171,6 +185,16 @@ def _boxes(shapes: list[Cell], cells: dict[str, Cell]) -> dict[str, Box]:
         for q in reversed(path):
             ox, oy = ox + q.x, oy + q.y
             out[q.id] = Box(ox, oy, q.w, q.h)
+    return out
+
+
+def _chain(cid: str, cells: dict[str, Cell]) -> list[str]:
+    """The id and the ids above it, innermost first, up to the root."""
+    out: list[str] = []
+    cur: str | None = cid
+    while cur is not None and cur in cells and cur not in out:  # `not in out`: stop at a cycle
+        out.append(cur)
+        cur = cells[cur].parent
     return out
 
 

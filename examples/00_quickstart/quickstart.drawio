@@ -19,7 +19,7 @@
         <mxCell id="quickstart.edge.user--api" value="request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="quickstart.user" target="quickstart.api">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="quickstart.edge.api--db" value="query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="quickstart.api" target="quickstart.db">
+        <mxCell id="quickstart.edge.api--db" value="query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="quickstart.app" source="quickstart.api" target="quickstart.db">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

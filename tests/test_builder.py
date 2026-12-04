@@ -403,3 +403,71 @@ def test_inside_far_edges_centre_and_fitted_heights():
         ad.inside(f, left=1, right=1)
     with pytest.raises(ValueError, match="top and bottom"):
         ad.inside(f, top=1, bottom=1)
+
+
+def test_box_centre():
+    b = Box(10, 20, 30, 40)
+    assert (b.cx, b.cy) == b.center == (25, 40)
+
+
+def edge_cells(p):
+    return {c.id: c for c in p.data().cells if c.edge}
+
+
+def test_edges_go_under_the_innermost_shape_holding_both_ends():
+    p = page()
+    outer = p.frame("outer", "Outer", (100, 100), 600, 400)
+    inner = p.frame("inner", "Inner", (120, 140), 300, 200, parent=outer)
+    a = p.node("a", "A", (140, 180), 80, 30, parent=inner)
+    b = p.node("b", "B", (300, 180), 80, 30, parent=inner)
+    c = p.node("c", "C", (500, 180), 80, 30, parent=outer)
+    out = p.node("out", "Out", (0, 600), 80, 30)
+    p.edge(a, b, points=[(a.cx, 300), (b.cx, 300)])
+    p.edge(a, c)
+    p.edge(inner, a)  # a frame and its own child: the frame holds both
+    p.edge(a, out)
+    p.edge(a, "t.missing")
+    e = {(c.source, c.target): c for c in edge_cells(p).values()}
+    assert e[a.id, b.id].parent == inner.id
+    assert e[a.id, b.id].points == [(a.cx - 120, 160), (b.cx - 120, 160)]  # relative to inner
+    assert e[a.id, c.id].parent == outer.id
+    assert e[inner.id, a.id].parent == inner.id
+    assert e[a.id, out.id].parent == e[a.id, "t.missing"].parent == "1"
+    assert lint([p.data()], ignore=["edge-connected"]) == []
+
+
+def test_edge_parent_follows_a_later_group():
+    p = page()
+    a = p.node("a", "A", (0, 0), 80, 30)
+    b = p.node("b", "B", (200, 0), 80, 30)
+    p.edge(a, b, points=[(140, 100)])
+    assert edge_cells(p)["t.edge.a--b"].parent == "1"
+    g = p.group("g", "G", [a, b])
+    edge = edge_cells(p)["t.edge.a--b"]
+    assert edge.parent == "t.g" and edge.points == [(140 - g.x, 100 - g.y)]
+
+
+def test_legend_line_goes_with_its_label():
+    p = page()
+    f = p.frame("f", "F", (50, 60), 300, 100)
+    box = p.legend("l", "sample", (70, 100), parent=f)
+    line = edge_cells(p)["t.legend.l"]
+    assert line.parent == "t.f"
+    assert (line.source_point, line.target_point) == ((20, 49), (60, 49))
+    assert box == Box(70, 100, box.w, 18)
+    assert lint([p.data()]) == []
+
+
+def test_relative_edges_survive_a_round_trip():
+    from archdiagram.drawio import loads
+
+    d = Diagram()
+    p = d.page("t", "test")
+    a = p.node("a", "A", (40, 60), 80, 30)
+    b = p.node("b", "B", (240, 60), 80, 30)
+    p.edge(a, b, points=[(180, 150)])
+    p.group("g", "G", [a, b])
+    (loaded,) = loads(d.dumps())
+    edge = next(c for c in loaded.cells if c.edge)
+    assert edge.parent == "t.g" and edge.points == edge_cells(p)["t.edge.a--b"].points
+    assert lint([loaded]) == []

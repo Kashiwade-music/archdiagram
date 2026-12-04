@@ -35,6 +35,7 @@ Each folder in [examples](examples) has a script, the .drawio file it writes, an
 | [03_order_flow](examples/03_order_flow) | `lanes`: numbered steps per role, with Japanese labels |
 | [04_cache_strategies](examples/04_cache_strategies) | `table` of coloured badges, a `stack` |
 | [05_api_guidelines](examples/05_api_guidelines) | two pages of ✓ / ✕ `rule`s placed with `stack` |
+| [06_cluster](examples/06_cluster) | a fixed-size frame first: children placed with `inside`, an edge routed along its margin |
 
 ![web service example](examples/01_web_service/web_service-01-web-service.png)
 
@@ -47,7 +48,7 @@ renders the PNG next to it.
 `d.dumps()` returns it, `d.data()` returns the pages as `PageData`.
 
 Every shape method has the same form and returns a `Shape` (its `id` and box in page coordinates: `x`, `y`,
-`w`, `h`, `right`, `bottom`, `center`):
+`w`, `h`, `right`, `bottom`, `cx`, `cy`, `center`):
 
 ```python
 page.<shape>(name, label, at, w, h=None, *, parent=None, kind=None, style="", ...)
@@ -82,6 +83,19 @@ p.legend(name, label, at, *, kind=None, parent=None, style="")   # a 40 px sampl
 
 `src` / `dst` are shapes or ids. `exit` / `entry` are `(fx, fy)` fractions of the shape. Edge ids are
 `<page key>.edge.<src>--<dst>` (`-2`, `-3`, … when repeated).
+
+`points` are waypoints in page coordinates, computed from shapes already drawn:
+
+```python
+p.edge(src, dst, exit=(0, 0.5), entry=(0.5, 0), points=[(frame.x + 16, src.cy), (frame.x + 16, dst.cy)])
+```
+
+Like shapes, edges are stored relative to their parent, so they move with their shapes when you drag a frame in
+draw.io. An edge's parent is the innermost shape holding both ends (one end itself, when it holds the other), or
+the layer when no shape does. This is the rule draw.io uses when you connect shapes, and it is applied when the
+page is written, after any `group`. A legend line goes under its label's parent. An edge between two different
+frames goes under a frame holding both, or the layer: dragging only one of the frames leaves its waypoints behind,
+as it does in draw.io.
 
 Figures (each returns the `Box` it covers):
 
@@ -173,6 +187,7 @@ d = ad.Diagram(theme)
 | `id-format` | ids are `page.region.element`, share one prefix, are unique |
 | `plain-label` | labels are plain text, not HTML |
 | `edge-connected` | edges have an existing source and target (ids with `.legend.` are exempt) |
+| `edge-parent` | an edge is under the innermost shape holding both its ends |
 | `container-child` | a shape inside a container is its descendant |
 | `inside-parent` | a child does not stick out of its parent |
 | `no-overlap` | siblings do not overlap |

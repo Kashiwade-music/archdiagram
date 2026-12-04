@@ -49,28 +49,28 @@
         <mxCell id="web-service.edge.browser--lb" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="web-service.browser" target="web-service.lb">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-service.edge.lb--api" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="web-service.lb" target="web-service.api">
+        <mxCell id="web-service.edge.lb--api" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="web-service.cloud" source="web-service.lb" target="web-service.api">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-service.edge.api--cache" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;" edge="1" parent="1" source="web-service.api" target="web-service.cache">
+        <mxCell id="web-service.edge.api--cache" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;" edge="1" parent="web-service.cloud" source="web-service.api" target="web-service.cache">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-service.edge.api--db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;entryX=0;entryY=0.5;" edge="1" parent="1" source="web-service.api" target="web-service.db">
+        <mxCell id="web-service.edge.api--db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;entryX=0;entryY=0.5;" edge="1" parent="web-service.cloud" source="web-service.api" target="web-service.db">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-service.edge.api--queue" value="enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="web-service.api" target="web-service.queue">
+        <mxCell id="web-service.edge.api--queue" value="enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="web-service.cloud" source="web-service.api" target="web-service.queue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-service.edge.queue--worker" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="web-service.queue" target="web-service.worker">
+        <mxCell id="web-service.edge.queue--worker" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="web-service.cloud" source="web-service.queue" target="web-service.worker">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-service.edge.worker--db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="web-service.worker" target="web-service.db">
+        <mxCell id="web-service.edge.worker--db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#1f6fd1;strokeWidth=2;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="web-service.cloud" source="web-service.worker" target="web-service.db">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="web-service.edge.worker--payment" value="charge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1" source="web-service.worker" target="web-service.payment">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-service.edge.db--search" value="index" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="web-service.db" target="web-service.search">
+        <mxCell id="web-service.edge.db--search" value="index" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#e07b00;strokeWidth=2;dashed=1;dashPattern=6 3;" edge="1" parent="web-service.cloud" source="web-service.db" target="web-service.search">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="web-service.legend.sync" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;" edge="1" parent="1">

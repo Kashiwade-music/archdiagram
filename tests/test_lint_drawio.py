@@ -159,3 +159,24 @@ def test_duplicate_id_on_one_page():
     ]
     (issue,) = lint([PageData("t", "t", cells)])
     assert issue.rule == "id-format" and "this page" in issue.message
+
+
+def test_edge_must_be_under_the_innermost_shape_holding_both_ends():
+    from archdiagram.drawio import Cell as C
+
+    cells = [
+        *PageData.base_cells(),
+        C(id="t.f", parent="1", vertex=True, x=0, y=0, w=300, h=200, style=parse_style("container=1;")),
+        C(id="t.f.a", parent="t.f", vertex=True, x=20, y=40, w=80, h=30),
+        C(id="t.f.b", parent="t.f", vertex=True, x=180, y=40, w=80, h=30),
+        C(id="t.edge.a--b", parent="1", edge=True, source="t.f.a", target="t.f.b"),
+    ]
+    issues = lint([PageData("t", "test", cells)])
+    assert [(i.rule, i.cell) for i in issues] == [("edge-parent", "t.edge.a--b")]
+    assert "'t.f'" in issues[0].message
+    cells[-1].parent = "t.f"
+    assert lint([PageData("t", "test", cells)]) == []
+    # ends on different layers: the root holds both, which draw.io allows
+    other = [*cells[:4], C(id="2", parent="0"), C(id="t.c", parent="2", vertex=True, x=400, y=0, w=50, h=50)]
+    other.append(C(id="t.edge.a--c", parent="1", edge=True, source="t.f.a", target="t.c"))
+    assert lint([PageData("t", "test", other)]) == []
