@@ -7,7 +7,7 @@
         <mxCell id="naming.title" value="REST API guidelines: naming" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=18;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="0" y="0" width="620" height="27.6" as="geometry" />
         </mxCell>
-        <mxCell id="naming.paths" value="Paths" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+        <mxCell id="naming.paths" value="Paths" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=15;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="0" y="47.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="naming.plural-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
@@ -34,7 +34,7 @@
         <mxCell id="naming.deep" value="Deep nesting: GET /users/7/orders/42/items/3/notes" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="30" y="217.6" width="590" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="naming.params" value="Parameters" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+        <mxCell id="naming.params" value="Parameters" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=15;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="0" y="279.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="naming.query-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
@@ -60,7 +60,7 @@
         <mxCell id="errors.title" value="REST API guidelines: errors" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=18;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="0" y="0" width="620" height="27.6" as="geometry" />
         </mxCell>
-        <mxCell id="errors.status" value="Status codes" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+        <mxCell id="errors.status" value="Status codes" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=15;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="0" y="47.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="errors.right-code-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
@@ -75,7 +75,7 @@
         <mxCell id="errors.always-200" value="Always 200, with {&quot;error&quot;: &quot;not found&quot;} in the body" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="30" y="125.6" width="590" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="errors.shape" value="Error body" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+        <mxCell id="errors.shape" value="Error body" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=15;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="0" y="187.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="errors.one-shape-mark" value="✓" style="ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;strokeColor=#2e9e5b;fontColor=#2e9e5b;" vertex="1" parent="1">
@@ -90,7 +90,7 @@
         <mxCell id="errors.many-shapes" value="A different error format for each endpoint" style="rounded=1;fontSize=11;fillColor=#ffffff;strokeColor=#d64545;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="30" y="265.6" width="590" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="errors.codes" value="Common codes" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=14;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
+        <mxCell id="errors.codes" value="Common codes" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=15;fontStyle=1;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="0" y="327.6" width="620" height="24" as="geometry" />
         </mxCell>
         <mxCell id="errors.code-400" value="400 bad input" style="rounded=1;arcSize=40;fontSize=11;fillColor=#fff7ec;strokeColor=#e07b00;" vertex="1" parent="1">

@@ -14,7 +14,7 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
     p = d.page("login", "Sign-in sequence")
 
-    title = p.text("title", "Signing in with a session cookie", (0, 0), 640, size=16, bold=True)
+    title = p.heading("title", "Signing in with a session cookie", (0, 0), 640)
     box = p.ladder(
         "seq",
         ad.below(title, 10, align="start"),

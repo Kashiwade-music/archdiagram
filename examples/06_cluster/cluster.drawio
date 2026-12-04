@@ -7,22 +7,22 @@
         <mxCell id="cluster.cluster" value="Cluster" style="rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;align=left;fillColor=#eaf1fb;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="0" y="0" width="500" height="300" as="geometry" />
         </mxCell>
-        <mxCell id="cluster.cluster.ingress" value="Ingress" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+        <mxCell id="cluster.cluster.ingress" value="Ingress" style="rounded=1;arcSize=12;fontSize=12;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
           <mxGeometry x="30" y="50" width="120" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="cluster.cluster.web" value="Web" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+        <mxCell id="cluster.cluster.web" value="Web" style="rounded=1;arcSize=12;fontSize=12;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
           <mxGeometry x="190" y="50" width="120" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="cluster.cluster.api" value="API" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+        <mxCell id="cluster.cluster.api" value="API" style="rounded=1;arcSize=12;fontSize=12;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
           <mxGeometry x="350" y="50" width="120" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="cluster.cluster.jobs" value="Jobs" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
+        <mxCell id="cluster.cluster.jobs" value="Jobs" style="rounded=1;arcSize=12;fontSize=12;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="cluster.cluster">
           <mxGeometry x="350" y="150" width="120" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="cluster.cluster.metrics" value="Metrics" style="rounded=1;arcSize=12;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="cluster.cluster">
+        <mxCell id="cluster.cluster.metrics" value="Metrics" style="rounded=1;arcSize=12;fontSize=12;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="cluster.cluster">
           <mxGeometry x="30" y="150" width="120" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="cluster.user" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fontSize=12;fontStyle=1;strokeWidth=2;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
+        <mxCell id="cluster.user" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fontSize=12;strokeWidth=2;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
           <mxGeometry x="-66" y="45" width="26" height="50" as="geometry" />
         </mxCell>
         <mxCell id="cluster.legend-calls" value="request" style="text;verticalAlign=middle;strokeColor=none;fillColor=none;align=left;fontSize=11;fontStyle=0;fontColor=#333333;" vertex="1" parent="1">

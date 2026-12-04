@@ -34,7 +34,7 @@ Each folder in [examples](examples) has a script, the .drawio file it writes, an
 | [02_login_sequence](examples/02_login_sequence) | `ladder`: messages between two parties |
 | [03_order_flow](examples/03_order_flow) | `lanes`: numbered steps per role, with Japanese labels |
 | [04_cache_strategies](examples/04_cache_strategies) | `table` of coloured badges, a `stack` |
-| [05_api_guidelines](examples/05_api_guidelines) | two pages of ✓ / ✕ `rule`s placed with `stack` |
+| [05_api_guidelines](examples/05_api_guidelines) | two pages of `heading`s and ✓ / ✕ `rule`s placed with `stack` |
 | [06_cluster](examples/06_cluster) | a fixed-size frame first: children placed with `inside`, an edge routed along its margin |
 
 ![web service example](examples/01_web_service/web_service-01-web-service.png)
@@ -66,13 +66,18 @@ page.<shape>(name, label, at, w, h=None, *, parent=None, kind=None, style="", ..
 | method | shape | extra keywords |
 | --- | --- | --- |
 | `frame` | container with a title | `fill=True`, `align`, `dashed`, `proposed` |
-| `node` | rounded box, bold label | `fill=False`, `wrap`, `dashed`, `proposed` |
+| `node` | rounded box | `fill=False`, `wrap`, `dashed`, `proposed` |
 | `text` | label without a border | `size`, `bold`, `color`, `align`, `wrap` |
+| `heading` | bold title without a border: `level` 1, 2, 3 (size 18, 15, 13) | `level=1`, `color`, `align`, `wrap` |
 | `badge` | filled round tag, ≥ 30 high | `wrap`, `dashed` |
 | `rule` | ✓ / ✕ mark and a box, ≥ 40 high | `good=True`, `wrap`, `mark_dy` |
 | `ellipse`, `diamond`, `cylinder`, `document` | | `fill`, `dashed`, `proposed` |
 | `window` | title bar over a white body (container) | `fill=True`, `dashed`, `proposed` |
 | `actor` | person, label below (`w=26`, `h=50`) | |
+
+Shape labels are regular weight; frame and window titles (13 and 10), table and lane headers, and headings are
+bold. To make one label bold, pass `style="fontStyle=1;"`; to make a shape stand out, a `kind` (colour) usually
+says more.
 
 Edges and legends:
 

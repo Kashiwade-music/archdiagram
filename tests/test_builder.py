@@ -73,7 +73,6 @@ def test_node_style():
         "rounded": "1",
         "arcSize": "12",
         "fontSize": "12",
-        "fontStyle": "1",
         "fillColor": "#ffffff",
         "strokeColor": "#6c8ebf",
         "whiteSpace": "wrap",
@@ -471,3 +470,48 @@ def test_relative_edges_survive_a_round_trip():
     edge = next(c for c in loaded.cells if c.edge)
     assert edge.parent == "t.g" and edge.points == edge_cells(p)["t.edge.a--b"].points
     assert lint([loaded]) == []
+
+
+def test_shape_labels_are_regular_and_titles_bold():
+    p = page()
+    f = p.frame("f", "Frame", (0, 0), 600, 300)
+    p.window("w", "Window", (10, 40), 200, 100, parent=f)
+    p.node("n", "x", (300, 40), 80, 30, parent=f)
+    p.ellipse("e", "x", (300, 80), 80, 40, parent=f)
+    p.cylinder("c", "x", (400, 40), 80, 60, parent=f)
+    p.document("d", "x", (400, 120), 80, 60, parent=f)
+    p.actor("a", "x", (500, 40), parent=f)
+    p.node("strong", "x", (300, 200), 80, 30, parent=f, style="fontStyle=1;")  # one bold label: style
+    weights = {c.id.rsplit(".", 1)[1]: c.style.get("fontStyle") for c in p.data().cells if c.vertex}
+    assert weights == {"f": "1", "w": "1", "n": None, "e": None, "c": None, "d": None, "a": None, "strong": "1"}
+
+
+def test_figure_headers_are_bold_over_regular_rows():
+    p = page()
+    p.table("t", (0, 0), [("k", "K", 100), ("v", "V", 100)], [("r", "Row", [("x", None)])])
+    p.lanes("ln", (0, 200), [("a", "A", 100)], [("a", "step")])
+    style = {c.id: c.style.get("fontStyle") for c in p.data().cells if c.vertex}
+    assert style["t.t-col-k"] == style["t.t-col-v"] == style["t.ln-lane-a"] == "1"
+    assert style["t.t-r"] is None and style["t.ln-step-1"] is None
+
+
+def test_heading_levels():
+    p = page()
+    h1 = p.heading("h1", "Title", (0, 0), 300)
+    h2 = p.heading("h2", "Section", ad.below(h1, 10, align="start"), 300, level=2)
+    h3 = p.heading("h3", "Part", ad.below(h2, 10, align="start"), 300, level=3, align="center", color="#123456")
+    sizes = [(cell(p, h.id).style["fontSize"], cell(p, h.id).style["fontStyle"]) for h in (h1, h2, h3)]
+    assert sizes == [("18", "1"), ("15", "1"), ("13", "1")]
+    assert h1.h > h2.h > h3.h  # fitted to the label at each size
+    assert cell(p, "t.h3").style["align"] == "center" and cell(p, "t.h3").style["fontColor"] == "#123456"
+    with pytest.raises(ValueError, match="1, 2 or 3"):
+        p.heading("bad", "x", (0, 200), 100, level=4)  # type: ignore[arg-type]
+
+
+def test_stack_heading():
+    p = page()
+    s = p.stack((0, 0), 300)
+    h = s.heading("sec", "Section", 24, level=2, gap=8)
+    n = s.node("n", "x", 30)
+    assert (h.y, h.h, n.y) == (0, 24, 32)
+    assert cell(p, "t.sec").style["fontSize"] == "15"

@@ -14,7 +14,7 @@ type Rule = tuple[str, str, bool]  # (name, text, good)
 
 
 def section(s: ad.Stack, name: str, title: str, rules: list[Rule]) -> None:
-    s.text(name, title, 24, size=14, bold=True, gap=8)
+    s.heading(name, title, 24, level=2, gap=8)
     for rule_name, text, good in rules:
         s.rule(rule_name, text, good=good)
     s.space(16)
@@ -24,7 +24,7 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
 
     p = d.page("naming", "Naming")
-    title = p.text("title", "REST API guidelines: naming", (0, 0), WIDTH, size=18, bold=True)
+    title = p.heading("title", "REST API guidelines: naming", (0, 0), WIDTH)
     s = p.stack(ad.below(title, 20, align="start"), WIDTH)
     section(
         s,
@@ -48,7 +48,7 @@ def build() -> ad.Diagram:
     )
 
     p = d.page("errors", "Errors")
-    title = p.text("title", "REST API guidelines: errors", (0, 0), WIDTH, size=18, bold=True)
+    title = p.heading("title", "REST API guidelines: errors", (0, 0), WIDTH)
     s = p.stack(ad.below(title, 20, align="start"), WIDTH)
     section(
         s,
@@ -68,7 +68,7 @@ def build() -> ad.Diagram:
             ("many-shapes", "A different error format for each endpoint", False),
         ],
     )
-    s.text("codes", "Common codes", 24, size=14, bold=True, gap=8)
+    s.heading("codes", "Common codes", 24, level=2, gap=8)
     codes = [("400", "bad input", "orange"), ("401", "not signed in", "orange"), ("403", "not allowed", "red")]
     codes += [("404", "not found", "grey"), ("409", "conflict", "purple")]
     w = WIDTH / len(codes) - 8

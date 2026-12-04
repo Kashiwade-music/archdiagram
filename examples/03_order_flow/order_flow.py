@@ -14,7 +14,7 @@ def build() -> ad.Diagram:
     d = ad.Diagram()
     p = d.page("order-flow", "注文の流れ")
 
-    title = p.text("title", "ネットショップの注文処理", (0, 0), 700, size=16, bold=True)
+    title = p.heading("title", "ネットショップの注文処理", (0, 0), 700)
     lanes = [
         ad.Column("customer", "顧客", 220, "blue"),
         ad.Column("shop", "ショップ", 220, "green"),

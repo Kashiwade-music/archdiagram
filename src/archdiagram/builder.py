@@ -21,14 +21,17 @@ from __future__ import annotations
 import math
 import os
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 from typing import Literal, NamedTuple, TypedDict, Unpack
 
 from .drawio import LAYER_ID, Box, Cell, PageData, Point, Style, dumps, parse_style, save
 from .layout import At, Place
 from .textfit import Font, measure
 from .theme import Theme
+
+type HeadingLevel = Literal[1, 2, 3]  # 1: the diagram's title, 2: a section, 3: a part of a section
 
 KEY_RE = re.compile(r"[a-z][a-z0-9-]*")  # a page key: the first part of every id on the page
 NAME_RE = re.compile(r"[a-z0-9][a-z0-9_-]*")  # one part of an id
@@ -38,22 +41,23 @@ _FRAME = parse_style(
     "rounded=1;arcSize=3;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;"
     "spacingLeft=10;spacingTop=4;fontSize=13;fontStyle=1;"
 )
-_NODE = parse_style("rounded=1;arcSize=12;fontSize=12;fontStyle=1;")
+_NODE = parse_style("rounded=1;arcSize=12;fontSize=12;")
 _BADGE = parse_style("rounded=1;arcSize=40;fontSize=11;")
 _RULE = parse_style("rounded=1;fontSize=11;")
 _MARK = parse_style("ellipse;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeWidth=2;")
-_ELLIPSE = parse_style("ellipse;fontSize=13;fontStyle=1;strokeWidth=2;")
+_ELLIPSE = parse_style("ellipse;fontSize=13;strokeWidth=2;")
 _DIAMOND = parse_style("rhombus;fontSize=11;")
-_CYLINDER = parse_style("shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;fontSize=11;fontStyle=1;")
-_DOCUMENT = parse_style("shape=document;boundedLbl=1;size=0.18;fontSize=11;fontStyle=1;")
+_CYLINDER = parse_style("shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;fontSize=11;")
+_DOCUMENT = parse_style("shape=document;boundedLbl=1;size=0.18;fontSize=11;")
 _WINDOW = parse_style(
     "swimlane;startSize=18;fontSize=10;fontStyle=1;swimlaneFillColor=#ffffff;rounded=0;collapsible=0;"
 )
 _ACTOR = parse_style(
-    "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fontSize=12;fontStyle=1;"
-    "strokeWidth=2;"
+    "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fontSize=12;strokeWidth=2;"
 )
 _TEXT = parse_style("text;verticalAlign=middle;strokeColor=none;fillColor=none;")
+_HEAD = "fontStyle=1;"  # the column / lane titles of table and lanes: bold, over regular-weight rows and steps
+HEADING_SIZES: Mapping[HeadingLevel, float] = MappingProxyType({1: 18, 2: 15, 3: 13})  # headings are bold
 _CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 
 
@@ -120,6 +124,14 @@ class NodeOptions(ShapeOptions, total=False):
 class TextOptions(TypedDict, total=False):
     size: float
     bold: bool
+    color: str | None
+    align: str
+    wrap: bool
+    style: str
+
+
+class HeadingOptions(TypedDict, total=False):
+    level: HeadingLevel
     color: str | None
     align: str
     wrap: bool
@@ -354,7 +366,7 @@ class Page:
         proposed: bool = False,
         style: str = "",
     ) -> Shape:
-        """A rounded box with a bold label. fill=True fills it with the kind's colour (otherwise white)."""
+        """A rounded box. fill=True fills it with the kind's colour (otherwise white)."""
         st = self._style(
             {**_NODE, **self._colors(kind, fill)}, wrap=wrap, dashed=dashed, proposed=proposed, style=style
         )
@@ -385,6 +397,30 @@ class Page:
             "fontColor": color or self.theme.text_color,
         }
         return self._vertex(name, label, at, w, h, self._style(base, wrap=wrap, style=style), parent)
+
+    def heading(
+        self,
+        name: str,
+        label: str,
+        at: At,
+        w: float,
+        h: float | None = None,
+        *,
+        parent: Shape | None = None,
+        level: HeadingLevel = 1,
+        color: str | None = None,
+        align: str = "left",
+        wrap: bool = False,
+        style: str = "",
+    ) -> Shape:
+        """A bold title without a border, sized by level (HEADING_SIZES): 1 for the diagram, 2 for a section, 3 for
+        a part of a section. Shape labels are regular weight and frame titles are 13 bold, between levels 2 and 3."""
+        if level not in HEADING_SIZES:
+            raise ValueError(f"heading level must be 1, 2 or 3, not {level!r}")
+        size = HEADING_SIZES[level]
+        return self.text(
+            name, label, at, w, h, parent=parent, size=size, bold=True, color=color, align=align, wrap=wrap, style=style
+        )
 
     def badge(
         self,
@@ -668,7 +704,17 @@ class Page:
         x, y = self._point(at, width, height)
         lefts = [x + sum(c.width for c in cols[:i]) for i in range(len(cols))]
         for c, cx in zip(cols, lefts, strict=True):
-            self.node(f"{name}-col-{c.key}", c.title, (cx, y), c.width, head_h, parent=parent, kind=c.kind, fill=True)
+            self.node(
+                f"{name}-col-{c.key}",
+                c.title,
+                (cx, y),
+                c.width,
+                head_h,
+                parent=parent,
+                kind=c.kind,
+                fill=True,
+                style=_HEAD,
+            )
         top = y + head_h + gap
         for r, row_h in zip(rws, heights, strict=True):
             label_w, kind0 = cols[0].width, cols[0].kind
@@ -718,7 +764,9 @@ class Page:
         for lane in cols.values():
             lefts[lane.key] = cx
             title = f"{name}-lane-{lane.key}"
-            self.node(title, lane.title, (cx, y), lane.width, head_h, parent=parent, kind=lane.kind, fill=True)
+            self.node(
+                title, lane.title, (cx, y), lane.width, head_h, parent=parent, kind=lane.kind, fill=True, style=_HEAD
+            )
             cx += lane.width + col_gap
         top = y + head_h + gap
         prev: Shape | None = None
@@ -898,6 +946,19 @@ class Stack:
         **kw: Unpack[TextOptions],
     ) -> Shape:
         return self._placed(self.page.text(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
+
+    def heading(
+        self,
+        name: str,
+        label: str,
+        h: float | None = None,
+        *,
+        w: float | None = None,
+        dx: float = 0,
+        gap: float | None = None,
+        **kw: Unpack[HeadingOptions],
+    ) -> Shape:
+        return self._placed(self.page.heading(name, label, self._at(dx), self._w(w), h, parent=self.parent, **kw), gap)
 
     def badge(
         self,
